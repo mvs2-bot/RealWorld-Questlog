@@ -342,6 +342,15 @@
     </section>
 </div>
 
+<!-- Bestätigungsdialog (ask), ersetzt confirm() -->
+<dialog id="askDlg" class="ask" aria-labelledby="askTitle" aria-describedby="askText">
+    <form method="dialog">
+        <h2 id="askTitle"></h2>
+        <p id="askText" class="note"></p>
+        <div class="ask-actions"><button class="btn-ghost" type="submit" value="cancel">Abbrechen</button><button class="btn" id="askOk" type="submit" value="ok"></button></div>
+    </form>
+</dialog>
+
 <!-- Tab-Leiste unten (nur Handy, direkt in body wegen backdrop-filter der Kopfzeile) -->
 <nav class="bbar" id="bottomNav" aria-label="Bereiche" hidden>
     <a href="#start" data-tab="start"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Start</span></a>
@@ -356,6 +365,22 @@
     /* Linien-Symbol aus dem SVG-Sprite am Ende von body */
     const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
     function msg(el, text, ok) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); show(el, !!text); }
+    /* Kurzes Pulsieren als Bestätigung (Klasse .did, CSS in style.css); Klasse = 'failed' schüttelt stattdessen */
+    function pulse(el, cls = 'did') {
+        if (!el) return;
+        el.classList.remove(cls); void el.offsetWidth;
+        el.classList.add(cls);
+        el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    }
+    /* Eigener Bestätigungsdialog statt confirm(): liefert Promise<boolean> */
+    function ask(title, text, ok = 'OK', danger = false) {
+        const d = $('#askDlg'), b = $('#askOk');
+        $('#askTitle').textContent = title; $('#askText').textContent = text;
+        b.textContent = ok; b.classList.toggle('danger', danger);
+        d.returnValue = ''; d.showModal();
+        return new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
+    }
+    $('#askDlg').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close('cancel'); };   /* Tipp auf den Hintergrund */
     const VIEWS = ['#viewLoggedOut', '#viewRecovery', '#viewSetup', '#viewDashboard', '#viewGame', '#viewProfile'];
     const TABS = { start: '#viewDashboard', questlog: '#viewGame', profil: '#viewProfile' };
     const MOBILE = matchMedia('(max-width: 767.98px)');
@@ -406,7 +431,7 @@
         document.querySelectorAll('#profTheme button').forEach(b => b.classList.toggle('on', (b.dataset.themeSet === 'dark') === dark));
     }
     applyTheme(document.documentElement.getAttribute('data-theme') === 'dark', false);
-    $('#themeToggle').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark', true);
+    $('#themeToggle').onclick = () => { applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark', true); pulse($('#themeToggle')); };
     $('#profTheme').onclick = e => { const b = e.target.closest('[data-theme-set]'); if (b) applyTheme(b.dataset.themeSet === 'dark', true); };
 
     /* ───────── Einklappbare + sortierbare Bereiche (pro Gerät gespeichert) ───────── */
@@ -503,7 +528,7 @@
         const starthilfe = radio('starthilfe'), hardcore = radio('hardcore');
         const alreadyDone = starthilfe ? [...$('#pickList').querySelectorAll('input:checked')].map(i => +i.value) : [];
         const rules = `Starthilfe: ${starthilfe ? 'Ja' : 'Nein'}, Hardcore Mode: ${hardcore ? 'Ja' : 'Nein'}` + (alreadyDone.length ? `, ${alreadyDone.length} Quests schon erledigt` : '');
-        if (!confirm(`Spiel jetzt starten?\n\n${rules}\n\nDie Grundregeln sind danach fest.`)) return;
+        if (!(await ask('Spiel jetzt starten?', `${rules}\n\nDie Grundregeln sind danach fest.`, 'Spiel starten'))) return;
         const birthday = $('#setupBirthday').value || null;
         if (badBirthday(birthday)) return msg($('#setupMsg'), badBirthday(birthday));
         const btn = $('#startBtn'); btn.disabled = true; msg($('#setupMsg'), '');
@@ -664,12 +689,12 @@
     function questRow(q) {
         const pr = cur.progress[q.level], lock = lockReason(q.level), canEdit = editable();
         const label = pr ? `Level ${q.level} als offen markieren` : `Level ${q.level} abschließen`;
-        const off = lock || !canEdit;
-        return `<div class="quest${pr ? ' done' : ''}${lock ? ' locked' : ''}">
+        const off = lock || !canEdit || !!(pr && pr.pending);
+        return `<div class="quest${pr ? ' done' : ''}${pr && pr.pending ? ' pending' : ''}${lock ? ' locked' : ''}">
             <button class="qbox" type="button" data-level="${q.level}" aria-label="${esc(canEdit ? label : pr ? 'Abgeschlossen' : 'Offen')}" title="${esc(canEdit ? lock || label : '')}"${off ? ' disabled' : ''}>${pr ? ic('check') : lock ? ic('lock') : ''}</button>
             <div class="qlvl">Lv ${q.level}</div>
             <div><div class="qname">${qLabel(q)}</div><div class="qdesc">${esc(q.description)}</div>
-                ${pr ? (editing === q.level && canEdit ? questEdit(q, pr) : `<div class="qdate">${pr.before_start ? ic('buoy') + ' Vor Spielbeginn erledigt' : ic('check-circle') + ' Abgeschlossen am ' + fmtDate(pr.completed_at)}${canEdit ? ` <button class="qedit-btn" type="button" data-edit="${q.level}" title="Abschlussdatum und Kommentar bearbeiten">${ic('pencil')} ${pr.note ? 'Bearbeiten' : 'Datum / Kommentar'}</button>` : ''}</div>
+                ${pr ? (editing === q.level && canEdit ? questEdit(q, pr) : `<div class="qdate">${pr.before_start ? ic('buoy') + ' Vor Spielbeginn erledigt' : ic('check-circle') + ' Abgeschlossen am ' + fmtDate(pr.completed_at)}${canEdit && !pr.pending ? ` <button class="qedit-btn" type="button" data-edit="${q.level}" title="Abschlussdatum und Kommentar bearbeiten">${ic('pencil')} ${pr.note ? 'Bearbeiten' : 'Datum / Kommentar'}</button>` : ''}</div>
                 ${pr.note ? `<div class="qnote">${ic('message')}<span>${esc(pr.note)}</span></div>` : ''}`) : ''}</div>
         </div>`;
     }
@@ -700,22 +725,39 @@
         }
         if (e.target.closest('[data-cancel]')) { editing = null; renderGame(false); return; }
         const btn = e.target.closest('.qbox'); if (!btn || btn.disabled) return;
-        const level = +btn.dataset.level, q = game.quests.find(x => x.level === level);
+        const level = +btn.dataset.level, q = game.quests.find(x => x.level === level), log = cur;
         const forWhom = cur.other ? ` für ${cur.profile.player_name}` : '';
+        const row = () => document.querySelector(`.qbox[data-level="${level}"]`);
+        const fail = err => { msg($('#gameMsg'), RQ.errorText(err)); $('#gameMsg').scrollIntoView({ block: 'nearest' }); };
         msg($('#gameMsg'), '');
-        btn.disabled = true;
-        try {
-            if (isDone(level)) {
-                if (!confirm(`„${q.name}“${forWhom} wieder als offen markieren?` + (cur.progress[level].note ? '\n\nDer Kommentar geht dabei verloren.' : ''))) { btn.disabled = false; return; }
+        if (isDone(level)) {
+            btn.disabled = true;
+            if (!(await ask(`„${q.name}“${forWhom} wieder öffnen?`, cur.progress[level].note ? 'Der Kommentar geht dabei verloren.' : 'Die Quest gilt dann wieder als offen.', 'Wieder öffnen', true))) { btn.disabled = false; return; }
+            try {
                 await RQ.undoQuest(level, otherId());
                 delete cur.progress[level];
                 if (editing === level) editing = null;
-            } else {
-                if (cur.other && !confirm(`„${q.name}“${forWhom} abschließen?`)) { btn.disabled = false; return; }
-                cur.progress[level] = await RQ.completeQuest(level, otherId());
-            }
-            progressChanged();
-        } catch (err) { btn.disabled = false; msg($('#gameMsg'), RQ.errorText(err)); $('#gameMsg').scrollIntoView({ block: 'nearest' }); }
+                progressChanged();
+            } catch (err) { btn.disabled = false; fail(err); }
+            return;
+        }
+        if (cur.other && !(await ask(`„${q.name}“${forWhom} abschließen?`, 'Die Quest wird im Questlog dieses Spielers als erledigt eingetragen.', 'Abschließen'))) return;
+        /* Optimistisch: sofort als erledigt zeigen, Server bestätigt im Hintergrund; lehnt er ab, zurücknehmen */
+        log.progress[level] = { level, completed_at: new Date().toISOString(), before_start: false, note: null, pending: true };
+        renderGame(false);
+        pulse(row()); pulse($('#lvlNum').closest('.lvl'));
+        try {
+            const saved = await RQ.completeQuest(level, otherId());
+            log.progress[level] = saved;
+            const here = cur === log && !$('#viewGame').hidden;   /* inzwischen weitergeklickt? */
+            if (here) progressChanged(); else { lastSync = new Date(); dash = null; if (log === game) RQ.cacheSet('game_' + game.profile.id, game); }
+        } catch (err) {
+            delete log.progress[level];
+            if (cur !== log || $('#viewGame').hidden) return;
+            renderGame(false);
+            const r = row(); if (r) pulse(r.closest('.quest'), 'failed');
+            fail(err);
+        }
     };
     $('#phaseList').onsubmit = async e => {
         const f = e.target.closest('form.qedit'); if (!f) return;
@@ -736,10 +778,11 @@
             cur.progress[level] = await RQ.updateQuest(level, fields, otherId());
             editing = null;
             progressChanged();
+            pulse(document.querySelector(`.qbox[data-level="${level}"]`));
         } catch (err) { btn.disabled = false; msg($('#gameMsg'), RQ.errorText(err)); $('#gameMsg').scrollIntoView({ block: 'nearest' }); }
     };
     $('#notes').onchange = async () => {
-        try { await RQ.saveProfile({ notes: $('#notes').value }); game.profile.notes = $('#notes').value; lastSync = new Date(); msg($('#notesMsg'), 'Gespeichert.', true); setTimeout(() => msg($('#notesMsg'), ''), 2000); }
+        try { await RQ.saveProfile({ notes: $('#notes').value }); game.profile.notes = $('#notes').value; lastSync = new Date(); msg($('#notesMsg'), 'Gespeichert.', true); pulse($('#notesMsg')); setTimeout(() => msg($('#notesMsg'), ''), 2000); }
         catch (err) { msg($('#notesMsg'), RQ.errorText(err)); }
     };
 
@@ -804,17 +847,34 @@
         cur = game;
         only('#viewDashboard'); show($('#meBtn')); showGm(); show($('#offlineHint'), !!game.offline);
         msg($('#dashMsg'), '');
-        renderHero();
         if (!dash) {
-            ['#mates', '#board', '#feed'].forEach(s => { $(s).innerHTML = '<p class="note" style="margin:0">Wird geladen …</p>'; });
-            try { dash = await RQ.loadDashboard(); }
+            /* Zuletzt geladenen Stand sofort zeigen, frische Daten im Hintergrund holen */
+            const cached = RQ.cacheGet('dash_' + game.profile.id);
+            if (cached) {
+                dash = { ...cached, offline: false, stale: true };
+                paintDashboard();
+            } else {
+                dash = null;
+                renderHero();
+                ['#mates', '#board', '#feed'].forEach(s => { $(s).innerHTML = '<p class="note" style="margin:0">Wird geladen …</p>'; });
+            }
+            const shown = dash;
+            let fresh;
+            try { fresh = await RQ.loadDashboard(); }
             catch (err) {
-                ['#mates', '#board', '#feed'].forEach(s => { $(s).innerHTML = ''; });
-                $('#groupStats').innerHTML = '';
+                if ($('#viewDashboard').hidden) return;
+                if (!cached) { ['#mates', '#board', '#feed'].forEach(s => { $(s).innerHTML = ''; }); $('#groupStats').innerHTML = ''; }
                 return msg($('#dashMsg'), RQ.errorText(err));
             }
+            if (dash !== shown) return;   /* neuere Ladung oder Abhaken hat übernommen */
+            dash = fresh;
             if ($('#viewDashboard').hidden) return;   /* inzwischen weitergeklickt */
+            if (cached && JSON.stringify(cached) === JSON.stringify({ players: fresh.players, activity: fresh.activity })) { show($('#offlineHint'), !!(game.offline || dash.offline)); return; }
         }
+        return paintDashboard();
+    }
+    async function paintDashboard() {
+        renderHero();
         show($('#offlineHint'), !!(game.offline || dash.offline));
         const urls = await RQ.avatarUrls(dash.players.map(x => x.avatar_url));
         const pic = x => x.is_me ? myAvatar : urls[x.avatar_url];
@@ -872,15 +932,23 @@
 
     $('#dashNext').onclick = async e => {
         const b = e.target.closest('#dashDone'); if (!b) return;
-        const level = +b.dataset.level; b.disabled = true; msg($('#dashNextMsg'), '');
+        const level = +b.dataset.level; b.disabled = true;
+        /* Optimistisch: sofort Level hoch, Server bestätigt im Hintergrund */
+        cur = game;
+        game.progress[level] = { level, completed_at: new Date().toISOString(), before_start: false, note: null, pending: true };
+        renderHero();
+        msg($('#dashNextMsg'), `Level ${doneCount()} erreicht!`, true); pulse($('#dashNextMsg'));
         try {
             game.progress[level] = await RQ.completeQuest(level);
             lastSync = new Date();
             RQ.cacheSet('game_' + game.profile.id, game);
             dash = null;
-            await renderDashboard();
-            msg($('#dashNextMsg'), `Level ${doneCount()} erreicht!`, true);
-        } catch (err) { b.disabled = false; msg($('#dashNextMsg'), RQ.errorText(err)); }
+            if (!$('#viewDashboard').hidden) await renderDashboard();
+        } catch (err) {
+            delete game.progress[level];
+            if (!$('#viewDashboard').hidden) { cur = game; renderHero(); }
+            msg($('#dashNextMsg'), RQ.errorText(err)); pulse($('#dashNextMsg'), 'failed');
+        }
     };
 
     /* ───────── Bereiche (Start / Questlog, Konto über das Profilmenü) ───────── */

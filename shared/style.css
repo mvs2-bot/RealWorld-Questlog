@@ -10,6 +10,7 @@
     --gold: #c99a00; --silver: #8e8e93; --bronze: #a2623a;
     --radius: 18px; --radius-s: 12px; --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04);
     --pop: 0 12px 40px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06);
+    --scrim: rgba(0, 0, 0, .35); /* Abdunkeln hinter Dialogen, wie Dashboard */
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     color-scheme: light;
 }
@@ -21,7 +22,7 @@
     --xp: #ff9f0a; --xp-ink: #ffb340; --xp-soft: #33240b;
     --ok: #30d158; --ok-soft: #0f2a17; --danger: #ff6961; --danger-soft: #3a1412;
     --gold: #ffd60a; --silver: #c7c7cc; --bronze: #d4a373;
-    --shadow: none; --pop: 0 12px 40px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .08);
+    --shadow: none; --pop: 0 12px 40px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .08); --scrim: rgba(0, 0, 0, .55);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -171,7 +172,7 @@ details.phase > summary > div:first-child { min-width: 0; flex: 1 1 auto; }
 .ph-meta + .quest { border-top: 0; }
 /* Abhaken wie in Erinnerungen: runder Kreis, erledigt = gefüllt */
 .qbox { width: 30px; height: 30px; margin: -2px 0 0 0; border-radius: 50%; border: 1.8px solid color-mix(in srgb, var(--mute) 70%, transparent); background: transparent; display: grid; place-items: center; color: var(--on-p1); transition: background .15s, border-color .15s; position: relative; }
-.qbox::before { content: ''; position: absolute; inset: -7px; }
+.qbox::before { content: ''; position: absolute; inset: -8px; }
 .qbox .ic { width: 16px; height: 16px; stroke-width: 2.6; }
 @media (hover: hover) { .qbox:hover:not(:disabled) { border-color: var(--p1); } }
 .qbox:disabled { cursor: not-allowed; }
@@ -189,7 +190,8 @@ details.phase > summary > div:first-child { min-width: 0; flex: 1 1 auto; }
 .qemo { font-weight: 400; margin-right: 2px; }
 .qnote { display: flex; gap: 6px; font-size: 13px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--well); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .qnote .ic { color: var(--mute); width: 15px; height: 15px; margin-top: 1px; }
-.qedit-btn { display: inline-flex; align-items: center; gap: 3px; background: none; border: 0; padding: 2px 0 2px 8px; font-size: 12px; font-weight: 500; color: var(--p1); }
+.qedit-btn { display: inline-flex; align-items: center; gap: 3px; background: none; border: 0; padding: 2px 0 2px 8px; font-size: 12px; font-weight: 500; color: var(--p1); position: relative; }
+.qedit-btn::before { content: ''; position: absolute; inset: -10px -8px -10px 0; }
 .qedit-btn .ic { color: var(--p1); width: 13px; height: 13px; }
 @media (hover: hover) { .qedit-btn:hover { opacity: .75; } }
 .qedit { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 12px; border-radius: var(--radius-s); background: var(--p1-soft); }
@@ -197,7 +199,7 @@ details.phase > summary > div:first-child { min-width: 0; flex: 1 1 auto; }
 .qedit label { max-width: 100%; }
 .qedit input[type=date] { align-self: flex-start; }
 .qedit textarea { min-height: 70px; }
-.qedit .btn { min-height: 38px; padding: 8px 16px; font-size: 13px; }
+.qedit .btn { min-height: 44px; padding: 8px 16px; font-size: 13px; }
 .qedit-actions { display: flex; gap: 14px; align-items: center; }
 #notes { display: block; width: 100%; min-height: 280px; padding: 14px 16px; font-size: 14px; line-height: 1.6; }
 
@@ -344,7 +346,32 @@ a.chip { text-decoration: none; }
 .sec-btn .ic { width: 15px; height: 15px; stroke-width: 2; }
 @media (hover: hover) { .sec-btn:hover:not(:disabled) { color: var(--p1); background: var(--hover); } }
 .sec-btn:disabled { opacity: .3; cursor: default; }
-@media (prefers-reduced-motion: reduce) { .chev::before, details.phase > summary::after, .xpbar div, .qbox { transition: none; } }
+/* Rückmeldung: kurz pulsieren (.did), Häkchen weich mit Blur einblenden, Fehler kurz schütteln (≤ 250 ms, blockiert nichts) */
+@keyframes rq-pop { 40% { transform: scale(1.2); } }
+@keyframes rq-icon { from { opacity: 0; transform: scale(.4); filter: blur(4px); } }
+@keyframes rq-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.qbox.did, .lvl.did, .msg.did, .icon-btn.did { animation: rq-pop .24s ease-out; }
+.qbox.did .ic, .icon-btn.did .ic { animation: rq-icon .24s ease-out; }
+.quest.pending .qbox { opacity: .8; }
+.quest.failed { animation: rq-shake .25s ease-in-out; }
+/* Bestätigungsdialog (ersetzt confirm()), Hintergrund abgedunkelt + weichgezeichnet */
+.ask { border: 0; padding: 0; margin: auto; width: min(400px, calc(100vw - 32px)); border-radius: var(--radius); background: var(--card); color: var(--text); box-shadow: var(--pop); }
+:root[data-theme="dark"] .ask { background: #2c2c2e; }
+.ask::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.ask form { display: grid; gap: 8px; padding: 20px 20px 16px; }
+.ask h2 { margin: 0; }
+.ask p { font-size: 14px; white-space: pre-line; }
+.ask-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.ask-actions button { min-height: 44px; }
+.btn.danger { background: var(--danger); }
+@keyframes rq-in { from { opacity: 0; transform: scale(.96); } }
+@keyframes rq-fade { from { opacity: 0; } }
+.ask[open] { animation: rq-in .18s ease-out; }
+.ask[open]::backdrop { animation: rq-fade .18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+    .chev::before, details.phase > summary::after, .xpbar div, .qbox { transition: none; }
+    .qbox.did, .lvl.did, .msg.did, .icon-btn.did, .qbox.did .ic, .icon-btn.did .ic, .quest.failed, .ask[open], .ask[open]::backdrop { animation: none; }
+}
 
 @media (max-width: 760px) {
     .sticky-header { padding: 10px 4px 8px; margin-bottom: 10px; }
@@ -390,6 +417,10 @@ a.chip { text-decoration: none; }
 
 @media (max-width: 767.98px) {
     .sticky-header { margin-bottom: 12px; }
+    .chip.tag { min-height: 40px; padding: 8px 14px; }
+    .ask { margin: auto auto calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .ask-actions { flex-direction: column-reverse; }
+    .ask-actions button { width: 100%; }
     body.in-app { padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
     body.in-app .tabs, body.in-app #themeToggle, body.in-app .me-wrap { display: none !important; }
     /* Schwebende Leiste: abgerundete Karte mit Schatten, aktive Seite als Pille */

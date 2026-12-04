@@ -39,6 +39,8 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
 - Vor Spielbeginn: Setup (Starthilfe, Hardcore Mode), danach fest. Render-Funktionen: `renderSetup`, `renderGame`,
   `renderHero`, `renderPhases`, `questRow`, `questEdit`, `renderProfile`; Fehlstart: `bootFail` (Neu-laden-Knopf).
 - Zustand: `game` (eigener Stand), `cur` (gerade angezeigtes Questlog, `cur.other` = fremd), `dash` (Dashboard-Daten).
+- Rückmeldung: `pulse(el)` (Klasse `.did`, Fehler `'failed'`), Rückfragen über `ask(titel, text, ok, danger)` (`<dialog id="askDlg">`), kein `confirm()`.
+  Abhaken ist optimistisch (`pending: true`, bei Fehler zurück); Start-Dashboard zeigt zuerst den Cache `dash_<id>`, lädt im Hintergrund.
 - Gamemaster-Knopf nur bei `game.profile.role === 'gamemaster'` (Anzeige; Schutz macht DB/Edge Function).
 
 ## localStorage
