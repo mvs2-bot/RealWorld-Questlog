@@ -5,10 +5,11 @@ Kein Build, kein npm: reines HTML/CSS/JS, supabase-js per CDN. Sprache in UI, Ko
 Die Seite ist eine „leere Hülle“: Quest-Texte und Spielstände liegen nur in Supabase und kommen erst nach dem Login.
 
 ## Arbeitsweise (Token-Effizienz)
+- **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
 - Nicht das ganze Repo einlesen. `index.html` (~1000 Zeilen) per `grep -n` anspringen (Funktionen ab Zeile ~346).
-- Vor dem PR selbst prüfen: JS-Syntax (`node --check shared/*.js`, Inline-Skripte grob), IDs/Referenzen, Design-Tokens, `sw.js`-Version.
-- Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben PR anpassen (max. 150 Zeilen).
-- Repo-übergreifende Änderungen (App + DB + Dashboard) gehören in EINEN Thread, je Repo ein PR, Schnittstellen abgleichen.
+- Vor dem Push selbst prüfen: JS-Syntax (`node --check shared/*.js`, Inline-Skripte grob), IDs/Referenzen, Design-Tokens, `sw.js`-Version.
+- Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
+- Repo-übergreifende Änderungen (App + DB + Dashboard) gehören in EINEN Thread, je Repo ein Commit auf `main`, Schnittstellen abgleichen.
 - Keine Secrets: nur Project-URL + Publishable Key (in `shared/config.js`). Niemals `service_role`/secret Key.
 - Quest-Texte (© Stefan Kölbl) gehören NICHT ins öffentliche Repo, auch nicht als Seed oder Testdaten.
 
@@ -51,7 +52,7 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
 ## Supabase-Anbindung
 - Gemeinsames Core-Projekt (Name `travelbase`, auch für Dashboard und andere Apps). supabase-js `2.45.4` von jsDelivr.
 - **Schema liegt ausschließlich im Repo `supabase-core`** (Präfix `questlog_`, Basis `…_questlog_core.sql`).
-  Schemaänderung = dort neue Migration + Test, eigener PR; im PR nennen, welche Migration live eingespielt werden muss.
+  Schemaänderung = dort neue Migration + Test, eigener Commit dort; in der Rückmeldung nennen, welche Migration live eingespielt werden muss.
 - Tabellen: `questlog_phases`, `questlog_quests`, `questlog_players`, `questlog_quest_progress`, `overall_profiles`.
 - RPCs: `overall_app_role`, `questlog_get_owner`, `questlog_get_mitspieler`, `questlog_get_aktivitaet`, `questlog_get_public_stats`.
 - Edge Function `gamemaster` (`supabase-core/supabase/functions/gamemaster/`), Aufruf `sb.functions.invoke('gamemaster', …)`,
