@@ -64,6 +64,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
     <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
@@ -204,7 +205,6 @@
 
         <div id="dashMsg" class="msg" hidden style="margin:-8px 0 20px"></div>
 
-        <div class="arrange-bar"><button class="link-btn" type="button" id="arrangeBtn" aria-pressed="false"></button></div>
         <div class="secs" id="dashSecs">
             <div class="box sec" data-sec="mates">
                 <div class="sec-head">
@@ -240,6 +240,7 @@
                 </div>
             </div>
         </div>
+        <div class="arrange-bar"><button class="link-btn" type="button" id="arrangeBtn" aria-pressed="false"></button></div>
     </section>
 
 
@@ -277,8 +278,13 @@
         </div>
 
         <div class="box qfilter" id="questFilter" role="search">
-            <div class="qsearch"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="qSearch" placeholder="Quests durchsuchen (Titel, Beschreibung, Kommentar, Level)" aria-label="Quests durchsuchen" autocomplete="off"></div>
-            <div class="qfilter-row">
+            <div class="qbar">
+                <button class="qtool" type="button" id="qSearchBtn" aria-expanded="false" aria-controls="qSearchRow" aria-label="Quests durchsuchen" title="Quests durchsuchen"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+                <button class="qtool" type="button" id="qFilterBtn" aria-expanded="false" aria-controls="qFilterPanel"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg>Filter<b class="qbadge" id="qFilterCount" hidden></b></button>
+                <div class="seg" id="qDense" role="group" aria-label="Ansicht"><button type="button" data-dense="0" aria-pressed="true" class="on">Normal</button><button type="button" data-dense="1" aria-pressed="false">Kompakt</button></div>
+            </div>
+            <div class="qsearch" id="qSearchRow" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="qSearch" placeholder="Titel, Beschreibung, Kommentar, Level" aria-label="Quests durchsuchen" autocomplete="off"></div>
+            <div class="qfilter-panel" id="qFilterPanel" hidden>
                 <div class="chips" id="qTags" role="group" aria-label="Nach Status filtern">
                     <button class="chip tag on" type="button" data-tag="all" aria-pressed="true">Alle</button>
                     <button class="chip tag" type="button" data-tag="open" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-circle"/></svg>Offen</button>
@@ -288,7 +294,6 @@
                     <button class="chip tag" type="button" data-tag="saved" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>Gemerkt</button>
                 </div>
                 <select id="qPhase" aria-label="Nach Phase filtern"><option value="">Alle Phasen</option></select>
-                <div class="seg" id="qDense" role="group" aria-label="Ansicht"><button type="button" data-dense="0" aria-pressed="true" class="on">Normal</button><button type="button" data-dense="1" aria-pressed="false">Kompakt</button></div>
             </div>
             <div class="qfilter-info" id="qInfo" hidden></div>
         </div>
@@ -764,6 +769,9 @@
                 </div></details>`;
         }).join('');
         renderRail();
+        const nf = (filter.tag !== 'all' ? 1 : 0) + (filter.phase ? 1 : 0);
+        show($('#qFilterCount'), !!nf); $('#qFilterCount').textContent = nf || '';
+        $('#qFilterBtn').classList.toggle('on', !!nf); $('#qSearchBtn').classList.toggle('on', !!filter.text);
         show($('#qInfo'), on);
         if (on) $('#qInfo').innerHTML = hits
             ? `${hits} ${hits === 1 ? 'Quest gefunden' : 'Quests gefunden'} · <button class="link-btn" type="button" id="qReset">Filter zurücksetzen</button>`
@@ -803,12 +811,23 @@
         filter.tag = tag;
         document.querySelectorAll('#qTags .tag').forEach(b => { const a = b.dataset.tag === tag; b.classList.toggle('on', a); b.setAttribute('aria-pressed', a); });
     }
+    /* Lupe und Filter-Knopf klappen Suchfeld bzw. Filterauswahl auf; Schließen der Suche leert sie */
+    function openTool(which, open) {
+        const btn = $(which === 'search' ? '#qSearchBtn' : '#qFilterBtn'), box = $(which === 'search' ? '#qSearchRow' : '#qFilterPanel');
+        show(box, open); btn.setAttribute('aria-expanded', open);
+        if (which === 'search' && open) $('#qSearch').focus();
+        if (which === 'search' && !open && filter.text) { filter.text = ''; $('#qSearch').value = ''; editing = null; renderPhases(); }
+    }
+    $('#qSearchBtn').onclick = () => openTool('search', $('#qSearchRow').hidden);
+    $('#qFilterBtn').onclick = () => openTool('filter', $('#qFilterPanel').hidden);
+    $('#qSearch').onkeydown = e => { if (e.key === 'Escape') { openTool('search', false); $('#qSearchBtn').focus(); } };
     $('#qSearch').oninput = () => { filter.text = $('#qSearch').value.trim(); editing = null; renderPhases(); };
     $('#qTags').onclick = e => { const b = e.target.closest('.tag'); if (!b) return; setTag(filter.tag === b.dataset.tag ? 'all' : b.dataset.tag); editing = null; renderPhases(); };
     $('#qPhase').onchange = () => { filter.phase = +$('#qPhase').value || 0; editing = null; renderPhases(); };
     $('#qInfo').onclick = e => {
         if (!e.target.closest('#qReset')) return;
-        filter.text = ''; filter.phase = 0; $('#qSearch').value = ''; setTag('all'); renderPhases(); $('#qSearch').focus();
+        filter.text = ''; filter.phase = 0; $('#qSearch').value = ''; setTag('all'); renderPhases();
+        openTool('search', false); openTool('filter', false); $('#qSearchBtn').focus();
     };
     function questRow(q) {
         const pr = cur.progress[q.level], lock = lockReason(q.level), canEdit = editable();

@@ -44,7 +44,8 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
   Abhaken ist optimistisch (`pending: true`, bei Fehler zurück); Start-Dashboard zeigt zuerst den Cache `dash_<id>`, lädt im Hintergrund.
 - Start: Knopf „Anordnen“ (`#arrangeBtn`, Klasse `.arranging` an `#dashSecs`) zeigt Griff (Ziehen per Pointer, Pfeiltasten), Breite, ↑/↓, Ausblenden;
   eingeklappte Bereiche zeigen eine Kurzinfo (`setSum`). Scoreboard ab 3 Spielern mit Podium. „Inspiration des Tages“ ohne Erledigt-Knopf.
-- Questlog: Phasen-Leiste `#phRail` (`renderRail`, klebt unter `--head-h`), Phasen mit Fortschrittsring und Titel-Abzeichen, Ansicht Normal/Kompakt (`#qDense`).
+- Questlog: Phasen-Leiste `#phRail` (`renderRail`, klebt unter `--head-h`), Phasen mit Fortschrittsring und Titel-Abzeichen, Ansicht Normal/Kompakt (`#qDense`);
+  Suche und Filter hinter Lupe `#qSearchBtn` bzw. Filter-Knopf `#qFilterBtn` (Zähler aktiver Filter, `openTool`). „Anordnen“ steht unter den Bereichen.
 - Gamemaster-Knopf nur bei `game.profile.role === 'gamemaster'` (Anzeige; Schutz macht DB/Edge Function).
 
 ## localStorage

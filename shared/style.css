@@ -216,7 +216,19 @@ details.phase > summary > .ph-head { min-width: 0; flex: 1 1 auto; }
 .qsearch { position: relative; }
 .qsearch .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--mute); width: 17px; height: 17px; pointer-events: none; }
 .qfilter input[type=search] { width: 100%; padding-left: 36px; min-height: 40px; }
-.qfilter-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.qbar { display: flex; gap: 8px; align-items: center; }
+.qbar #qDense { margin-left: auto; }
+.qtool { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: var(--well); color: var(--ink); font-size: 13px; font-weight: 500; }
+#qSearchBtn { width: 36px; padding: 0; }
+.qtool .ic { width: 17px; height: 17px; color: var(--mute); }
+.qtool[aria-expanded="true"] { background: var(--p1-soft); color: var(--p1); }
+.qtool.on, .qtool.on .ic, .qtool[aria-expanded="true"] .ic { color: var(--p1); }
+.qtool.on { box-shadow: inset 0 0 0 1.5px var(--p1); }
+@media (hover: hover) { .qtool:hover { background: var(--hover); } }
+.qbadge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--p1); color: var(--on-p1); font-size: 11px; font-weight: 700; }
+.qfilter-panel { display: flex; flex-direction: column; gap: 10px; }
+.qfilter-panel select { align-self: flex-start; }
 .qfilter select { min-height: 32px; padding: 5px 30px 5px 12px; font-size: 13px; border-radius: 9px; }
 .chip.tag { cursor: pointer; font-size: 13px; padding: 5px 12px; min-height: 32px; color: var(--ink); }
 .chip.tag .ic { width: 14px; height: 14px; color: var(--mute); }
@@ -382,7 +394,7 @@ a.chip { text-decoration: none; }
 }
 
 /* Anordnen-Modus auf der Startseite: Griff, Breite, Pfeile, Ausblenden nur im Modus sichtbar */
-.arrange-bar { display: flex; justify-content: flex-end; margin: -6px 0 8px; }
+.arrange-bar { display: flex; justify-content: center; margin: 4px 0 0; }
 #arrangeBtn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border-radius: 999px; font-size: 13px; }
 #arrangeBtn .ic { width: 15px; height: 15px; }
 #arrangeBtn[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); opacity: 1; }
@@ -494,6 +506,8 @@ details.phase { scroll-margin-top: calc(var(--head-h, 64px) + 60px + env(safe-ar
 .prof-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 @media (max-width: 767.98px) {
+    .qtool { height: 40px; min-width: 40px; }
+    #qSearchBtn { width: 40px; }
     .sticky-header { margin-bottom: 12px; }
     .chip.tag { min-height: 40px; padding: 8px 14px; }
     .ask { margin: auto auto calc(12px + env(safe-area-inset-bottom, 0px)); }
@@ -557,7 +571,7 @@ details.phase { scroll-margin-top: calc(var(--head-h, 64px) + 60px + env(safe-ar
     .game-side .lvl b { font-size: 22px; }
     .game-side .player-info { flex: 1 1 auto; }
     .game-side .next-desc { -webkit-line-clamp: 3; }
-    .game-side .qfilter-row select { flex: 1 1 100%; }
+    .game-side .qfilter-panel select { align-self: stretch; }
     .game-side .qfilter input[type=search] { font-size: 14px; }
     .game-side .titles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .game-side .title-item { padding: 8px 10px; font-size: 12px; min-width: 0; }
