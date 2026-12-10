@@ -81,3 +81,8 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
 - Dark Mode über `:root[data-theme="dark"]` (AMOLED-Schwarz). Neue Farben nur als Variable in beiden Blöcken.
 - Typo 12–20 px (Basis 14), weiße Karten `.box` auf Grau, Linien-Symbole aus dem SVG-Sprite (`.ic`, `<use href="#i-…">`);
   Quest-Emojis wie im Buch sind erlaubt.
+
+## Anzeigearten (Handy · Tablet · Desktop)
+- Verbindlich für jede Änderung: `mvs2-bot.github.io/docs/ANZEIGEARTEN.md`. Handy < 768 px · Tablet = iPad Pro hoch und quer (Touch) · Desktop = MacBook (wenig Höhe) und QHD-Monitor (viel Breite, Inhalt begrenzen).
+- Layout nach Breite (`768` / `1024` / `1600 px`), Bedienung nach Eingabe: `(pointer: coarse)` → Tippflächen ≥ 44 px, nichts nur per Hover; Hover-Effekte nur bei `(hover: hover) and (pointer: fine)`.
+- Vor dem Push alle drei prüfen (Playwright): 390×844 · 834×1194 und 1366×1024 mit Touch · 1470×830 und 2560×1440.
