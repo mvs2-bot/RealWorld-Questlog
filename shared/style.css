@@ -604,12 +604,18 @@ details.phase { scroll-margin-top: calc(var(--head-h, 64px) + 60px + env(safe-ar
 }
 /* iPad & Co. (Touch ohne Maus): größere Tippflächen */
 @media (pointer: coarse) and (min-width: 768px) {
-    .tabs a { min-height: 38px; }
-    .sec-btn, .sec-grip { width: 40px; height: 40px; }
-    .qtool { height: 40px; min-width: 40px; }
-    #qSearchBtn { width: 40px; }
-    .chip.tag { min-height: 38px; padding: 7px 14px; }
-    .rail-seg { height: 36px; }
+    .tabs a { min-height: 44px; }
+    .sec-btn, .sec-grip { width: 44px; height: 44px; }
+    .qtool { height: 44px; min-width: 44px; }
+    #qSearchBtn { width: 44px; }
+    .chip.tag { min-height: 44px; padding: 7px 14px; }
+    .rail-seg { height: 44px; }
+}
+/* Touch auf allen Breiten: kleine Quest-Knöpfe bekommen unsichtbare Trefferflächen von mindestens 44 px */
+@media (pointer: coarse) {
+    .qbox::before { inset: -8px; }
+    .qmark::before { inset: -8px; }
+    .qedit-btn::before { inset: -14px -10px -14px -4px; }
 }
 /* Großer Monitor (QHD): breiter, Start in drei Spalten, Questlog mit Phasen-Navigation links */
 @media (min-width: 1600px) {
