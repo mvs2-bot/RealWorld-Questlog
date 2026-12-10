@@ -42,11 +42,15 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
 - Zustand: `game` (eigener Stand, `game.bookmarks` = gemerkte Level, nur im eigenen Questlog sichtbar/filterbar), `cur` (gerade angezeigtes Questlog, `cur.other` = fremd), `dash` (Dashboard-Daten).
 - Rückmeldung: `pulse(el)` (Klasse `.did`, Fehler `'failed'`), Rückfragen über `ask(titel, text, ok, danger)` (`<dialog id="askDlg">`), kein `confirm()`.
   Abhaken ist optimistisch (`pending: true`, bei Fehler zurück); Start-Dashboard zeigt zuerst den Cache `dash_<id>`, lädt im Hintergrund.
+- Start: Knopf „Anordnen“ (`#arrangeBtn`, Klasse `.arranging` an `#dashSecs`) zeigt Griff (Ziehen per Pointer, Pfeiltasten), Breite, ↑/↓, Ausblenden;
+  eingeklappte Bereiche zeigen eine Kurzinfo (`setSum`). Scoreboard ab 3 Spielern mit Podium. „Inspiration des Tages“ ohne Erledigt-Knopf.
+- Questlog: Phasen-Leiste `#phRail` (`renderRail`, klebt unter `--head-h`), Phasen mit Fortschrittsring und Titel-Abzeichen, Ansicht Normal/Kompakt (`#qDense`).
 - Gamemaster-Knopf nur bei `game.profile.role === 'gamemaster'` (Anzeige; Schutz macht DB/Edge Function).
 
 ## localStorage
 - `overall-theme` (`dark`/`light`, app-übergreifend; Altlast `rq_theme_v2` wird noch gelesen).
-- `rq_layout_v1` (auf-/zugeklappte bzw. verschobene Dashboard-Karten).
+- `rq_layout_v1` = lokale Kopie des Layouts; maßgeblich ist das Konto (`user_metadata.rq_layout`, beim Login übernommen, Speichern entprellt):
+  `closed`, `order`, `hidden`, `size` (`half`/`full`) je Bereich `data-sec`, `dense` (Questlog kompakt).
 - `rq_cache_v1_<…>` Offline-Spielstand pro Benutzer, wird beim Abmelden gelöscht.
 
 ## Supabase-Anbindung

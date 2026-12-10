@@ -64,6 +64,8 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+    <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
     <symbol id="i-notes" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M21.38 5.63a1 1 0 0 0-3-3l-5 5a2 2 0 0 0-.5.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.5z"/></symbol>
@@ -198,19 +200,15 @@
                 </div>
             </div>
             <div class="next" id="dashNext" hidden></div>
-            <div id="dashNextMsg" class="msg" hidden></div>
         </div>
 
         <div id="dashMsg" class="msg" hidden style="margin:-8px 0 20px"></div>
 
+        <div class="arrange-bar"><button class="link-btn" type="button" id="arrangeBtn" aria-pressed="false"></button></div>
         <div class="secs" id="dashSecs">
             <div class="box sec" data-sec="mates">
                 <div class="sec-head">
-                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-mates"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Mitspieler<span class="chev" aria-hidden="true"></span></button></h2>
-                    <div class="sec-move">
-                        <button class="sec-btn" type="button" data-move="-1" aria-label="Mitspieler nach oben"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
-                        <button class="sec-btn" type="button" data-move="1" aria-label="Mitspieler nach unten"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
-                    </div>
+                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-mates"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Mitspieler<span class="sec-sum"></span><span class="chev" aria-hidden="true"></span></button></h2>
                 </div>
                 <div class="sec-body" id="sec-mates">
                     <div class="mates" id="mates"></div>
@@ -218,11 +216,7 @@
             </div>
             <div class="box sec" data-sec="board">
                 <div class="sec-head">
-                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-board"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Scoreboard<span class="chev" aria-hidden="true"></span></button></h2>
-                    <div class="sec-move">
-                        <button class="sec-btn" type="button" data-move="-1" aria-label="Scoreboard nach oben"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
-                        <button class="sec-btn" type="button" data-move="1" aria-label="Scoreboard nach unten"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
-                    </div>
+                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-board"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Scoreboard<span class="sec-sum"></span><span class="chev" aria-hidden="true"></span></button></h2>
                 </div>
                 <div class="sec-body" id="sec-board">
                     <p class="note">Wer ist welches Level? Bei Gleichstand liegt vorn, wer das Level zuerst erreicht hat.</p>
@@ -231,11 +225,7 @@
             </div>
             <div class="box sec half" data-sec="feed">
                 <div class="sec-head">
-                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-feed"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Letzte Aktivität<span class="chev" aria-hidden="true"></span></button></h2>
-                    <div class="sec-move">
-                        <button class="sec-btn" type="button" data-move="-1" aria-label="Letzte Aktivität nach oben"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
-                        <button class="sec-btn" type="button" data-move="1" aria-label="Letzte Aktivität nach unten"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
-                    </div>
+                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-feed"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg>Letzte Aktivität<span class="sec-sum"></span><span class="chev" aria-hidden="true"></span></button></h2>
                 </div>
                 <div class="sec-body" id="sec-feed">
                     <div class="feed" id="feed"></div>
@@ -243,11 +233,7 @@
             </div>
             <div class="box sec half" data-sec="group">
                 <div class="sec-head">
-                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-group"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Die Gruppe<span class="chev" aria-hidden="true"></span></button></h2>
-                    <div class="sec-move">
-                        <button class="sec-btn" type="button" data-move="-1" aria-label="Die Gruppe nach oben"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
-                        <button class="sec-btn" type="button" data-move="1" aria-label="Die Gruppe nach unten"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
-                    </div>
+                    <h2><button class="sec-toggle" type="button" aria-expanded="true" aria-controls="sec-group"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Die Gruppe<span class="sec-sum"></span><span class="chev" aria-hidden="true"></span></button></h2>
                 </div>
                 <div class="sec-body" id="sec-group">
                     <div class="stats" id="groupStats"></div>
@@ -302,6 +288,7 @@
                     <button class="chip tag" type="button" data-tag="saved" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>Gemerkt</button>
                 </div>
                 <select id="qPhase" aria-label="Nach Phase filtern"><option value="">Alle Phasen</option></select>
+                <div class="seg" id="qDense" role="group" aria-label="Ansicht"><button type="button" data-dense="0" aria-pressed="true" class="on">Normal</button><button type="button" data-dense="1" aria-pressed="false">Kompakt</button></div>
             </div>
             <div class="qfilter-info" id="qInfo" hidden></div>
         </div>
@@ -309,6 +296,7 @@
         </div>
 
         <div class="game-main">
+        <nav class="ph-rail" id="phRail" aria-label="Phasen"></nav>
         <div id="phaseList"></div>
         <div id="gameMsg" class="msg" hidden></div>
 
@@ -436,42 +424,142 @@
     $('#themeToggle').onclick = () => { applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark', true); pulse($('#themeToggle')); };
     $('#profTheme').onclick = e => { const b = e.target.closest('[data-theme-set]'); if (b) applyTheme(b.dataset.themeSet === 'dark', true); };
 
-    /* ───────── Einklappbare + sortierbare Bereiche (pro Gerät gespeichert) ───────── */
+    /* ───────── Bereiche: einklappen, anordnen (Ziehen/Pfeile), Breite, ausblenden ─────────
+       Layout im Konto (user_metadata.rq_layout), lokal gespiegelt in rq_layout_v1 */
     const LAYOUT = 'rq_layout_v1';
-    const layout = (() => { try { return JSON.parse(localStorage.getItem(LAYOUT)) || {}; } catch (e) { return {}; } })();
-    layout.closed = layout.closed || {};
-    const saveLayout = () => { try { localStorage.setItem(LAYOUT, JSON.stringify(layout)); } catch (e) {} };
+    let layout = (() => { try { return JSON.parse(localStorage.getItem(LAYOUT)) || {}; } catch (e) { return {}; } })();
+    const fixLayout = () => ['closed', 'hidden', 'size'].forEach(k => { if (!layout[k] || typeof layout[k] !== 'object') layout[k] = {}; });
+    fixLayout();
+    let layoutTimer = 0;
+    function saveLayout() {
+        try { localStorage.setItem(LAYOUT, JSON.stringify(layout)); } catch (e) {}
+        clearTimeout(layoutTimer);
+        layoutTimer = setTimeout(async () => {
+            try { const { error } = await RQ.sb.auth.updateUser({ data: { rq_layout: layout } }); if (error) throw error; }
+            catch (e) { console.warn('Layout speichern', e); }
+        }, 800);
+    }
+    /* Nach dem Login: Layout aus dem Konto übernehmen (gleich auf allen Geräten); gibt es keins, das lokale einmal hochladen */
+    function useAccountLayout(user) {
+        const acc = user && user.user_metadata && user.user_metadata.rq_layout;
+        if (acc && typeof acc === 'object') {
+            if (JSON.stringify(acc) === JSON.stringify(layout)) return;
+            layout = acc; fixLayout(); applyLayout();
+            try { localStorage.setItem(LAYOUT, JSON.stringify(layout)); } catch (e) {}
+        } else if (Object.keys(layout.closed).length || layout.order || Object.keys(layout.hidden).length || Object.keys(layout.size).length || layout.dense) saveLayout();
+    }
+    const secs = () => $('#dashSecs');
+    const secName = box => box.querySelector('.sec-toggle').firstChild.nextSibling.textContent.trim();
+    /* Bedienelemente des Anordnen-Modus einmal pro Dashboard-Bereich anlegen */
+    [...secs().children].forEach(box => {
+        const n = esc(secName(box));
+        box.querySelector('.sec-head').insertAdjacentHTML('afterbegin', `<button class="sec-grip" type="button" data-grip aria-label="${n} verschieben (Pfeiltasten)" title="Ziehen zum Verschieben">${ic('grip')}</button>`);
+        box.querySelector('.sec-head').insertAdjacentHTML('beforeend', `<div class="sec-move">
+            <button class="sec-btn sec-size" type="button" data-size aria-label="${n}: Breite umschalten" title="Halbe / volle Breite">${ic('columns')}</button>
+            <button class="sec-btn" type="button" data-move="-1" aria-label="${n} nach oben">${ic('up')}</button>
+            <button class="sec-btn" type="button" data-move="1" aria-label="${n} nach unten">${ic('down')}</button>
+            <button class="sec-btn" type="button" data-hide aria-label="${n} ausblenden" title="Ausblenden">${ic('eye')}</button></div>`);
+        box.dataset.half = box.classList.contains('half') ? '1' : '';
+    });
     function setOpen(box, open) {
         box.classList.toggle('closed', !open);
         box.querySelector('.sec-toggle').setAttribute('aria-expanded', open);
         box.querySelector('.sec-body').hidden = !open;
     }
     function updateMoveBtns() {
-        const boxes = [...$('#dashSecs').children];
+        const boxes = [...secs().children];
         boxes.forEach((b, i) => {
             b.querySelector('[data-move="-1"]').disabled = i === 0;
             b.querySelector('[data-move="1"]').disabled = i === boxes.length - 1;
         });
     }
-    document.querySelectorAll('.sec').forEach(box => setOpen(box, !layout.closed[box.dataset.sec]));
-    (layout.order || []).forEach(k => { const b = $(`#dashSecs > [data-sec="${k}"]`); if (b) $('#dashSecs').append(b); });
-    updateMoveBtns();
+    function paintSec(box) {
+        const k = box.dataset.sec, off = !!layout.hidden[k];
+        box.classList.toggle('off', off);
+        const h = box.querySelector('[data-hide]');
+        if (h) { h.innerHTML = ic(off ? 'eye-off' : 'eye'); h.setAttribute('aria-label', `${secName(box)} ${off ? 'einblenden' : 'ausblenden'}`); h.title = off ? 'Einblenden' : 'Ausblenden'; }
+        if (box.dataset.half !== undefined) box.classList.toggle('half', (layout.size[k] || (box.dataset.half ? 'half' : 'full')) === 'half');
+    }
+    function applyLayout() {
+        document.querySelectorAll('.sec').forEach(box => { setOpen(box, !layout.closed[box.dataset.sec]); paintSec(box); });
+        (layout.order || []).forEach(k => { const b = secs().querySelector(`:scope > [data-sec="${k}"]`); if (b) secs().append(b); });
+        updateMoveBtns();
+        $('#phaseList').classList.toggle('dense', !!layout.dense);
+        document.querySelectorAll('#qDense button').forEach(b => { const on = b.dataset.dense === (layout.dense ? '1' : '0'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    }
+    applyLayout();
+    let arranging = false;
+    function setArranging(on) {
+        arranging = on;
+        secs().classList.toggle('arranging', on);
+        $('#arrangeBtn').innerHTML = on ? ic('check') + 'Fertig' : ic('grip') + 'Anordnen';
+        $('#arrangeBtn').setAttribute('aria-pressed', on);
+    }
+    setArranging(false);
+    $('#arrangeBtn').onclick = () => { setArranging(!arranging); pulse($('#arrangeBtn')); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && arranging && !document.querySelector('dialog[open]')) setArranging(false); });
+    const saveOrder = () => { layout.order = [...secs().children].map(b => b.dataset.sec); updateMoveBtns(); saveLayout(); };
     document.addEventListener('click', e => {
         const t = e.target.closest('.sec-toggle, .sec-btn'); if (!t) return;
-        const box = t.closest('.sec');
+        const box = t.closest('.sec'), k = box.dataset.sec;
         if (t.classList.contains('sec-toggle')) {
             const open = box.classList.contains('closed');
             setOpen(box, open);
-            if (open) delete layout.closed[box.dataset.sec]; else layout.closed[box.dataset.sec] = true;
+            if (open) delete layout.closed[k]; else layout.closed[k] = true;
+        } else if (t.hasAttribute('data-hide')) {
+            if (layout.hidden[k]) delete layout.hidden[k]; else layout.hidden[k] = true;
+            paintSec(box); pulse(t);
+        } else if (t.hasAttribute('data-size')) {
+            const half = box.classList.contains('half');
+            if ((half ? 'full' : 'half') === (box.dataset.half ? 'half' : 'full')) delete layout.size[k]; else layout.size[k] = half ? 'full' : 'half';
+            paintSec(box); pulse(box);
         } else {
             const sib = +t.dataset.move < 0 ? box.previousElementSibling : box.nextElementSibling; if (!sib) return;
             if (+t.dataset.move < 0) sib.before(box); else sib.after(box);
-            layout.order = [...$('#dashSecs').children].map(b => b.dataset.sec);
-            updateMoveBtns();
-            (t.disabled ? box.querySelector('.sec-btn:not(:disabled)') : t).focus();
+            saveOrder();
+            (t.disabled ? box.querySelector('[data-move]:not(:disabled)') : t).focus();
+            return;
         }
         saveLayout();
     });
+    /* Ziehen am Griff (Maus und Touch), wie im Dashboard: Listener am Fenster, FLIP-Animation */
+    secs().addEventListener('pointerdown', e => {
+        const grip = e.target.closest('[data-grip]');
+        if (!grip || !arranging || e.button > 0) return;
+        e.preventDefault();
+        const box = grip.closest('.sec'), grid = secs();
+        box.classList.add('dragging');
+        const move = ev => {
+            const over = document.elementFromPoint(ev.clientX, ev.clientY), t = over && over.closest('.sec');
+            if (!t || t === box || t.parentNode !== grid) return;
+            const all = [...grid.children], from = all.map(el => el.getBoundingClientRect());
+            grid.insertBefore(box, all.indexOf(t) > all.indexOf(box) ? t.nextSibling : t);
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) all.forEach((el, i) => {
+                const to = el.getBoundingClientRect(), dx = from[i].left - to.left, dy = from[i].top - to.top;
+                if (el !== box && (dx || dy)) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 160, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            });
+        };
+        const end = () => {
+            box.classList.remove('dragging');
+            window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+            saveOrder();
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+    });
+    secs().addEventListener('keydown', e => {
+        const grip = e.target.closest('[data-grip]');
+        const dir = grip && { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+        if (!dir) return;
+        e.preventDefault();
+        const box = grip.closest('.sec'), sib = dir < 0 ? box.previousElementSibling : box.nextElementSibling;
+        if (!sib) return;
+        if (dir < 0) sib.before(box); else sib.after(box);
+        grip.focus(); saveOrder();
+    });
+    /* Kurzinfo neben dem Titel, sichtbar wenn der Bereich eingeklappt ist */
+    const setSum = (k, text) => { const el = document.querySelector(`.sec[data-sec="${k}"] .sec-sum`); if (el) el.textContent = text || ''; };
 
     /* ───────── Nicht angemeldet ───────── */
     async function renderLoggedOut() {
@@ -565,12 +653,12 @@
         only('#viewGame'); show($('#meBtn')); showGm(); show($('#offlineHint'), false);
         ['#legendBox', '#notesBox', '#questFilter'].forEach(s => show($(s), false));
         show($('#viewingBox'), false);
-        $('#phaseList').innerHTML = '<div class="box"><p class="note" style="margin:0">Questlog wird geladen …</p></div>';
+        $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = '<div class="box"><p class="note" style="margin:0">Questlog wird geladen …</p></div>';
         let r;
         try { r = await RQ.loadPlayerLog(id); }
-        catch (err) { $('#phaseList').innerHTML = `<div class="box">${esc(RQ.errorText(err))}<br><a class="link-btn" href="#start">${ic('arrow-left')}Zurück zur Startseite</a></div>`; return; }
+        catch (err) { $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = `<div class="box">${esc(RQ.errorText(err))}<br><a class="link-btn" href="#start">${ic('arrow-left')}Zurück zur Startseite</a></div>`; return; }
         if (location.hash !== '#questlog/' + id) return;   /* inzwischen weitergeklickt */
-        if (!r) { $('#phaseList').innerHTML = '<div class="box"><h2>' + ic('lock') + 'Nicht freigegeben</h2><p class="note">Dieses Questlog ist nicht für Mitspieler freigegeben.</p><a class="link-btn" href="#start">' + ic('arrow-left') + 'Zurück zur Startseite</a></div>'; return; }
+        if (!r) { $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = '<div class="box"><h2>' + ic('lock') + 'Nicht freigegeben</h2><p class="note">Dieses Questlog ist nicht für Mitspieler freigegeben.</p><a class="link-btn" href="#start">' + ic('arrow-left') + 'Zurück zur Startseite</a></div>'; return; }
         const o = r.owner;
         cur = { other: true, owner: o, progress: r.progress,
                 profile: { id: o.id, player_name: o.name, hardcore: o.hardcore, starthilfe: o.starthilfe, game_started_at: o.game_started_at } };
@@ -614,6 +702,7 @@
         }).join('');
 
         show($('#questFilter'));
+        setHeadH();
         renderPhases();
         if (!cur.other) $('#notes').value = p.notes || '';
     }
@@ -665,14 +754,16 @@
             const d = qs.filter(q => isDone(q.level)).length, all = d === qs.length;
             const open = on || (openIds.size ? openIds.has(ph.id) : ph.id === firstOpen);
             return `<details class="phase" data-id="${ph.id}"${open ? ' open' : ''}>
-                <summary><div><div class="ph-title">${esc(ph.title)}</div><div class="ph-sub">${esc(ph.subtitle)}</div></div>
-                    <div class="ph-count${all ? ' done' : ''}">${on ? `${shown.length} Treffer · ` : ''}${all ? ic('check') : ''}${d}/${qs.length}</div></summary>
+                <summary><span class="ph-ring${all ? ' done' : ''}" style="--v:${qs.length ? Math.round(d / qs.length * 100) : 0}" aria-label="${d} von ${qs.length} erledigt"><span>${all ? ic('check') : `${d}/${qs.length}`}</span></span>
+                    <div class="ph-head"><div class="ph-title">${esc(ph.title)}</div><div class="ph-sub">${esc(ph.subtitle)}</div></div>
+                    ${on ? `<div class="ph-count">${shown.length} Treffer</div>` : all ? `<div class="ph-badge" title="Titel freigeschaltet: ${esc(ph.reward_title)}">${ic('award')}<span>${esc(ph.reward_title)}</span></div>` : ''}</summary>
                 <div class="ph-body">
                     <p class="ph-meta"><span>${ic('compass')}<span><b>Expeditions-Ziel:</b> ${esc(ph.goal)}</span></span><span>${ic('gift')}<span><b>Belohnung:</b> ${esc(ph.reward_title)}</span></span></p>
                     ${shown.map(questRow).join('')}
                     ${on ? '' : `<div class="milestone${all ? ' on' : ''}">${all ? ic('flag') + 'Meilenstein erreicht' : ic('flag') + 'Meilenstein noch offen'}</div>`}
                 </div></details>`;
         }).join('');
+        renderRail();
         show($('#qInfo'), on);
         if (on) $('#qInfo').innerHTML = hits
             ? `${hits} ${hits === 1 ? 'Quest gefunden' : 'Quests gefunden'} · <button class="link-btn" type="button" id="qReset">Filter zurücksetzen</button>`
@@ -682,6 +773,32 @@
             sel.innerHTML = '<option value="">Alle Phasen</option>' + game.phases.map(ph => `<option value="${ph.id}">${esc(ph.title)}</option>`).join('');
         sel.value = filter.phase ? String(filter.phase) : '';
     }
+    /* Höhe der Kopfleiste für die klebende Phasen-Leiste */
+    const setHeadH = () => { const h = $('.sticky-header'); if (h && h.offsetHeight) document.documentElement.style.setProperty('--head-h', h.offsetHeight + 'px'); };
+    window.addEventListener('resize', setHeadH);
+    /* Phasen-Leiste: ein Segment je Phase, Tippen öffnet die Phase und springt hin */
+    function renderRail() {
+        const firstOpen = (game.phases.find(ph => !phaseDone(ph)) || {}).id;
+        $('#phRail').innerHTML = game.phases.map((ph, i) => {
+            const qs = game.quests.filter(q => q.phase_id === ph.id), d = qs.filter(q => isDone(q.level)).length;
+            const there = !!document.querySelector(`details.phase[data-id="${ph.id}"]`);
+            return `<button type="button" class="rail-seg${d && d === qs.length ? ' done' : ''}${ph.id === firstOpen ? ' cur' : ''}" data-ph="${ph.id}" style="--v:${qs.length ? Math.round(d / qs.length * 100) : 0}%"
+                title="${esc(ph.title)} · ${d}/${qs.length}" aria-label="Phase ${i + 1}: ${esc(ph.title)}, ${d} von ${qs.length} erledigt"${there ? '' : ' disabled'}><span>${i + 1}</span></button>`;
+        }).join('');
+    }
+    $('#phRail').onclick = e => {
+        const b = e.target.closest('[data-ph]'); if (!b || b.disabled) return;
+        const d = document.querySelector(`details.phase[data-id="${b.dataset.ph}"]`); if (!d) return;
+        d.open = true;
+        d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    /* Ansicht Normal / Kompakt (im Konto gespeichert); kompakt: Beschreibung erst nach Antippen des Namens */
+    const expanded = new Set();
+    $('#qDense').onclick = e => {
+        const b = e.target.closest('[data-dense]'); if (!b) return;
+        if (b.dataset.dense === '1') layout.dense = true; else delete layout.dense;
+        applyLayout(); saveLayout(); pulse(b);
+    };
     function setTag(tag) {
         filter.tag = tag;
         document.querySelectorAll('#qTags .tag').forEach(b => { const a = b.dataset.tag === tag; b.classList.toggle('on', a); b.setAttribute('aria-pressed', a); });
@@ -699,10 +816,10 @@
         const off = lock || !canEdit || !!(pr && pr.pending);
         const saved = isSaved(q.level);
         const mark = cur.other ? '' : `<button class="qmark${saved ? ' on' : ''}" type="button" data-mark="${q.level}" aria-pressed="${saved}" aria-label="${saved ? 'Nicht mehr merken' : 'Quest merken'}" title="${saved ? 'Gemerkt – zum Entfernen tippen' : 'Quest merken'}">${ic('bookmark')}</button>`;
-        return `<div class="quest${pr ? ' done' : ''}${pr && pr.pending ? ' pending' : ''}${lock ? ' locked' : ''}${saved ? ' saved' : ''}${cur.other ? '' : ' markable'}">
+        return `<div class="quest${expanded.has(q.level) || editing === q.level ? ' open' : ''}${pr ? ' done' : ''}${pr && pr.pending ? ' pending' : ''}${lock ? ' locked' : ''}${saved ? ' saved' : ''}${cur.other ? '' : ' markable'}">
             <button class="qbox" type="button" data-level="${q.level}" aria-label="${esc(canEdit ? label : pr ? 'Abgeschlossen' : 'Offen')}" title="${esc(canEdit ? lock || label : '')}"${off ? ' disabled' : ''}>${pr ? ic('check') : lock ? ic('lock') : ''}</button>
             <div class="qlvl">Lv ${q.level}</div>
-            <div><div class="qname">${qLabel(q)}</div><div class="qdesc">${esc(q.description)}</div>
+            <div><div class="qname" data-name="${q.level}">${qLabel(q)}</div><div class="qdesc">${esc(q.description)}</div>
                 ${pr ? (editing === q.level && canEdit ? questEdit(q, pr) : `<div class="qdate">${pr.before_start ? ic('buoy') + ' Vor Spielbeginn erledigt' : ic('check-circle') + ' Abgeschlossen am ' + fmtDate(pr.completed_at)}${canEdit && !pr.pending ? ` <button class="qedit-btn" type="button" data-edit="${q.level}" title="Abschlussdatum und Kommentar bearbeiten">${ic('pencil')} ${pr.note ? 'Bearbeiten' : 'Datum / Kommentar'}</button>` : ''}</div>
                 ${pr.note ? `<div class="qnote">${ic('message')}<span>${esc(pr.note)}</span></div>` : ''}`) : ''}</div>
             ${mark}
@@ -753,6 +870,13 @@
         if (e.target.closest('[data-cancel]')) { editing = null; renderGame(false); return; }
         const mk = e.target.closest('[data-mark]');
         if (mk) { toggleBookmark(+mk.dataset.mark); return; }
+        const nm = e.target.closest('[data-name]');
+        if (nm && layout.dense) {
+            const lv = +nm.dataset.name;
+            if (expanded.has(lv)) expanded.delete(lv); else expanded.add(lv);
+            nm.closest('.quest').classList.toggle('open', expanded.has(lv));
+            return;
+        }
         const btn = e.target.closest('.qbox'); if (!btn || btn.disabled) return;
         const level = +btn.dataset.level, q = game.quests.find(x => x.level === level), log = cur;
         const forWhom = cur.other ? ` für ${cur.profile.player_name}` : '';
@@ -868,7 +992,7 @@
         const next = featuredQuest();
         show($('#dashNext'), !!next);
         if (next) $('#dashNext').innerHTML = `<div>${featuredHead(next)}<div class="next-desc">${esc(next.q.description)}</div></div>
-            <div class="next-actions"><button class="btn" type="button" id="dashDone" data-level="${next.q.level}">${ic('check')}Erledigt</button><a class="link-btn" href="#questlog">Zum Questlog${ic('arrow-right')}</a></div>`;
+            <div class="next-actions"><a class="link-btn" href="#questlog">Zum Questlog${ic('arrow-right')}</a></div>`;
         if (isDone(100)) { show($('#dashNext')); $('#dashNext').innerHTML = ic('trophy') + ' <b>ACHIEVEMENT UNLOCKED: THE WORLD IS YOURS</b><br>Alle 100 Quests abgeschlossen. New Game Plus kann starten.'; }
     }
 
@@ -920,11 +1044,22 @@
         $('#mates').innerHTML = mates.length ? mates.map(x => `<${mateTag(x)} title="${esc(x.name)}${x.title ? ' · ' + esc(x.title) : ''}${x.shared ? ' · Questlog ansehen' : ''}">
                 <span class="ava">${avaHtml(x.name, pic(x))}</span><b>${esc(x.name)}</b><small>${x.started ? 'Level ' + x.level : 'noch nicht gestartet'}</small>${x.shared ? `<small class="mate-log">${ic('scroll')} Questlog</small>` : ''}</${x.shared ? 'a' : 'div'}>`).join('')
             : '<p class="note" style="margin:0">Noch keine Mitspieler zu sehen.</p>';
+        setSum('mates', mates.length ? `${mates.length} ${mates.length === 1 ? 'Mitspieler:in' : 'Mitspieler'}` : '');
 
-        /* Scoreboard */
+        /* Scoreboard: ab 3 Spielern die ersten drei als Podium, darunter die übrige Liste */
         const medal = r => r <= 3 ? `<span class="medal m${r}" aria-label="Platz ${r}">${r}</span>` : r + '.';
-        $('#board').innerHTML = dash.players.map(x => {
-            const r = dash.players.filter(y => y.level > x.level).length + 1;
+        const rankOf = x => dash.players.filter(y => y.level > x.level).length + 1;
+        const podium = dash.players.length >= 3 ? dash.players.slice(0, 3) : [];
+        const pod = (x, i) => { const r = rankOf(x); return `<div class="pod pod${i + 1}${x.is_me ? ' me' : ''}">
+                <span class="ava">${avaHtml(x.name, pic(x))}</span>
+                <b>${x.is_me ? 'Du' : esc(x.name)}</b><small>Level ${x.level}</small>
+                ${x.title ? `<small class="pod-title">${ic('award')}${esc(x.title)}</small>` : ''}
+                <div class="pod-blk m${r}" aria-label="Platz ${r}">${r}</div></div>`; };
+        const me = dash.players.find(x => x.is_me);
+        setSum('board', me && dash.players.length > 1 ? `Platz ${rankOf(me)} von ${dash.players.length}` : '');
+        $('#board').innerHTML = (podium.length ? `<div class="podium">${[1, 0, 2].map(i => pod(podium[i], i)).join('')}</div>` : '') +
+            dash.players.slice(podium.length).map(x => {
+            const r = rankOf(x);
             const last = x.last_level ? `Lv ${x.last_level} · ${qLabelByLevel(x.last_level, x.last_quest)} <span class="mute">· ${esc(ago(x.last_completed_at))}</span>` : '<span class="mute">Noch keine Quest abgeschlossen</span>';
             return `<div class="row${x.is_me ? ' me' : ''}">
                 <div class="rank">${medal(r)}</div>
@@ -945,6 +1080,8 @@
             return `<div class="feed-item"><span class="ava ava-sm">${avaHtml(x.name, pic(x))}</span>
                 <div><b>${x.is_me ? 'Du' : esc(x.name)}</b> ${x.is_me ? 'hast' : 'hat'} <b>Level ${a.level} · ${qLabelByLevel(a.level, a.quest)}</b> abgeschlossen<br><small>${esc(ago(a.completed_at))}</small></div></div>`;
         }).join('') : '<p class="note" style="margin:0">Noch keine Quests abgeschlossen. Wer macht den Anfang?</p>';
+        const a0 = dash.activity[0], x0 = a0 && (byId[a0.user_id] || { name: 'Spieler:in' });
+        setSum('feed', a0 ? `${x0.is_me ? 'Du' : x0.name}: Level ${a0.level} · ${ago(a0.completed_at)}` : '');
 
         /* Gruppe */
         const sum = k => dash.players.reduce((t, x) => t + (x[k] || 0), 0);
@@ -957,28 +1094,9 @@
             ['crown', top && top.level ? esc(top.name) : '–', 'Höchstes Level'],
             ['zap', champ ? esc(champ.name) : '–', 'Wochen-Champion']
         ].map(([i, n, t]) => `<div class="stat"><span class="si">${ic(i)}</span><b>${n}</b><span>${t}</span></div>`).join('');
+        setSum('group', `${fmtNum(sum('level'))} Quests erledigt`);
     }
 
-    $('#dashNext').onclick = async e => {
-        const b = e.target.closest('#dashDone'); if (!b) return;
-        const level = +b.dataset.level; b.disabled = true;
-        /* Optimistisch: sofort Level hoch, Server bestätigt im Hintergrund */
-        cur = game;
-        game.progress[level] = { level, completed_at: new Date().toISOString(), before_start: false, note: null, pending: true };
-        renderHero();
-        msg($('#dashNextMsg'), `Level ${doneCount()} erreicht!`, true); pulse($('#dashNextMsg'));
-        try {
-            game.progress[level] = await RQ.completeQuest(level);
-            lastSync = new Date();
-            RQ.cacheSet('game_' + game.profile.id, game);
-            dash = null;
-            if (!$('#viewDashboard').hidden) await renderDashboard();
-        } catch (err) {
-            delete game.progress[level];
-            if (!$('#viewDashboard').hidden) { cur = game; renderHero(); }
-            msg($('#dashNextMsg'), RQ.errorText(err)); pulse($('#dashNextMsg'), 'failed');
-        }
-    };
 
     /* ───────── Bereiche (Start / Questlog, Konto über das Profilmenü) ───────── */
     function showTab() {
@@ -1061,9 +1179,11 @@
         if (!RQ.configured) { show($('#setupHint')); return renderLoggedOut(); }
         const session = await RQ.getSession();
         if (!session) return renderLoggedOut();
+        useAccountLayout(session.user);
+        RQ.sb.auth.getUser().then(r => { if (r.data && r.data.user) useAccountLayout(r.data.user); }).catch(() => {});
         try { game = await RQ.loadGame(); if (game && !game.offline) lastSync = new Date(); }
-        catch (e) { only('#viewGame'); show($('#questFilter'), false); $('#phaseList').innerHTML = `<div class="box">${esc(RQ.errorText(e))}</div>`; return; }
-        if (!game.quests.length) { only('#viewGame'); show($('#questFilter'), false); $('#phaseList').innerHTML = '<div class="box"><h2>Noch keine Quests</h2><p class="note" style="margin:0">Die Quest-Texte sind noch nicht in der Datenbank. Bitte das Seed-Skript im Supabase SQL Editor ausführen.</p></div>'; return; }
+        catch (e) { only('#viewGame'); show($('#questFilter'), false); $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = `<div class="box">${esc(RQ.errorText(e))}</div>`; return; }
+        if (!game.quests.length) { only('#viewGame'); show($('#questFilter'), false); $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = '<div class="box"><h2>Noch keine Quests</h2><p class="note" style="margin:0">Die Quest-Texte sind noch nicht in der Datenbank. Bitte das Seed-Skript im Supabase SQL Editor ausführen.</p></div>'; return; }
         show($('#menuKonto'), !!(game.profile && game.profile.game_started_at)); await loadMyAvatar(); paintSync();
         return game.profile && game.profile.game_started_at ? showTab() : renderSetup();
     }
