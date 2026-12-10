@@ -36,7 +36,10 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
 
 ## App-Aufbau (index.html)
 - Hash-Routing: `#start` (Dashboard), `#questlog`, `#questlog/<konto-id>` (fremdes Questlog, nur lesen bzw. Gamemaster), `#profil`/`#konto`.
-  Navigation oben (Desktop) und schwebende untere Leiste (Mobil), beide über `data-tab`.
+  Navigation `#mainNav` mittig in der Kopfleiste (ab 768 px) und schwebende untere Leiste (Mobil), beide über `data-tab`.
+- Drei Ansichten (nur CSS, Block am Ende von `style.css`): Handy < 768 px · Tablet 768–1023 px zweispaltig (`.game-side` = `display: contents`),
+  Touch-Geräte (`pointer: coarse`) mit größeren Tippflächen · Desktop ≥ 1024 px · großer Monitor ≥ 1600 px (1680 px breit, Start dreispaltig,
+  Phasen-Leiste als Navigation links mit Name und Stand `.rs-t`/`.rs-c`).
 - Vor Spielbeginn: Setup (Starthilfe, Hardcore Mode), danach fest. Render-Funktionen: `renderSetup`, `renderGame`,
   `renderHero`, `renderPhases`, `questRow`, `questEdit`, `renderProfile`; Fehlstart: `bootFail` (Neu-laden-Knopf).
 - Zustand: `game` (eigener Stand, `game.bookmarks` = gemerkte Level, nur im eigenen Questlog sichtbar/filterbar), `cur` (gerade angezeigtes Questlog, `cur.other` = fremd), `dash` (Dashboard-Daten).

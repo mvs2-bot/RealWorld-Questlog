@@ -79,6 +79,10 @@
             <img class="logo" src="icons/icon-192.png" alt="">
             <div><h1>The Real World</h1><div class="sub">Quest Log · Offline Edition</div></div>
         </div>
+        <nav class="tabs" id="mainNav" aria-label="Bereiche" hidden>
+            <a href="#start" data-tab="start"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Start</a>
+            <a href="#questlog" data-tab="questlog"><svg class="ic" aria-hidden="true"><use href="#i-scroll"/></svg>Questlog</a>
+        </nav>
         <div class="header-actions">
             <button id="themeToggle" class="icon-btn" type="button" aria-label="Zum dunklen Modus wechseln"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
             <div class="me-wrap">
@@ -109,10 +113,6 @@
     <div id="setupHint" class="banner" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Supabase ist noch nicht verbunden: Bitte in <b>shared/config.js</b> die Project URL und den Publishable Key eintragen.</span></div>
     <div id="offlineHint" class="banner" hidden><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg>Offline – du siehst den zuletzt geladenen Spielstand.</div>
 
-    <nav class="tabs" id="mainNav" aria-label="Bereiche" hidden>
-        <a href="#start" data-tab="start"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Start</a>
-        <a href="#questlog" data-tab="questlog"><svg class="ic" aria-hidden="true"><use href="#i-scroll"/></svg>Questlog</a>
-    </nav>
 
     <!-- Nicht angemeldet -->
     <section id="viewLoggedOut" hidden>
@@ -791,7 +791,7 @@
             const qs = game.quests.filter(q => q.phase_id === ph.id), d = qs.filter(q => isDone(q.level)).length;
             const there = !!document.querySelector(`details.phase[data-id="${ph.id}"]`);
             return `<button type="button" class="rail-seg${d && d === qs.length ? ' done' : ''}${ph.id === firstOpen ? ' cur' : ''}" data-ph="${ph.id}" style="--v:${qs.length ? Math.round(d / qs.length * 100) : 0}%"
-                title="${esc(ph.title)} · ${d}/${qs.length}" aria-label="Phase ${i + 1}: ${esc(ph.title)}, ${d} von ${qs.length} erledigt"${there ? '' : ' disabled'}><span>${i + 1}</span></button>`;
+                title="${esc(ph.title)} · ${d}/${qs.length}" aria-label="Phase ${i + 1}: ${esc(ph.title)}, ${d} von ${qs.length} erledigt"${there ? '' : ' disabled'}><span class="rs-n">${i + 1}</span><span class="rs-t">${esc(ph.title)}</span><span class="rs-c">${d}/${qs.length}</span></button>`;
         }).join('');
     }
     $('#phRail').onclick = e => {

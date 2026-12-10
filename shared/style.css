@@ -545,7 +545,6 @@ details.phase { scroll-margin-top: calc(var(--head-h, 64px) + 60px + env(safe-ar
 /* ───────── Desktop (ab 1024 px). Handy und Tablet bleiben unverändert. ───────── */
 @media (min-width: 1024px) {
     /* Bereichsumschalter kompakt und mittig statt über die ganze Breite */
-    .tabs { max-width: 380px; margin: -4px auto 20px; }
 
     /* Start: Begrüßung links, hervorgehobene Quest rechts als eigene Spalte */
     #viewDashboard > .box:has(#dashNext:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 20px; align-items: stretch; }
@@ -577,4 +576,56 @@ details.phase { scroll-margin-top: calc(var(--head-h, 64px) + 60px + env(safe-ar
     .game-side .title-item { padding: 8px 10px; font-size: 12px; min-width: 0; }
     .game-side .note { margin-bottom: 10px; }
     #notesBox { margin-top: 6px !important; }
+}
+
+/* ───────── Drei Ansichten: Handy (< 768 px, oben) · Tablet (768–1023 px bzw. Touch) · Desktop (≥ 1024 px) · großer Monitor (≥ 1600 px) ───────── */
+.rs-t, .rs-c { display: none; }
+@media (min-width: 768px) {
+    /* Umschalter Start/Questlog mittig in der Kopfleiste */
+    .sticky-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .sticky-header .header-actions { justify-self: end; }
+    .sticky-header .tabs { margin: 0; width: 300px; }
+}
+/* Tablet hochkant: zwei Spalten statt einer langen Liste */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .secs > .box.half { grid-column: auto; }
+    .secs > .box[data-sec="mates"] { grid-column: auto; }
+    #viewGame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 14px; align-items: start; }
+    #viewGame > .viewing, #viewGame > .legend, .game-side > .qfilter, .game-main { grid-column: 1 / -1; }
+    .game-side { display: contents; }
+    .game-side > .box { margin-bottom: 14px; }
+    .game-side > .box:first-child { grid-column: 1; align-self: stretch; }
+    .game-side > .sec { grid-column: 2; align-self: stretch; }
+    .game-side .player { flex-wrap: nowrap; }
+    .game-side .lvl { width: 72px; height: 72px; }
+    .game-side .titles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .game-side .title-item { padding: 8px 10px; font-size: 12px; min-width: 0; }
+    .game-side .sec .note { display: none; }
+}
+/* iPad & Co. (Touch ohne Maus): größere Tippflächen */
+@media (pointer: coarse) and (min-width: 768px) {
+    .tabs a { min-height: 38px; }
+    .sec-btn, .sec-grip { width: 40px; height: 40px; }
+    .qtool { height: 40px; min-width: 40px; }
+    #qSearchBtn { width: 40px; }
+    .chip.tag { min-height: 38px; padding: 7px 14px; }
+    .rail-seg { height: 36px; }
+}
+/* Großer Monitor (QHD): breiter, Start in drei Spalten, Questlog mit Phasen-Navigation links */
+@media (min-width: 1600px) {
+    .wrap { max-width: 1680px; }
+    body { font-size: 15px; }
+    .secs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .secs > .box, .secs > .box.half { grid-column: auto; }
+    .secs > .box[data-sec="board"] { grid-row: span 2; }
+    .sec-size { display: none; }
+    #viewGame { grid-template-columns: minmax(0, 1fr) 380px; }
+    .game-main { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 20px; align-items: start; }
+    .game-main > * { grid-column: 2; }
+    .game-main > .ph-rail { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; gap: 4px; padding: 8px; margin: 0; }
+    .rail-seg { flex: none; height: auto; min-height: 44px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; font-size: 13px; }
+    .rail-seg .rs-n { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 12px; }
+    .rail-seg .rs-t { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rail-seg .rs-c { display: block; flex: none; font-size: 12px; font-weight: 500; opacity: .8; font-variant-numeric: tabular-nums; }
+    details.phase { scroll-margin-top: calc(var(--head-h, 64px) + 16px + env(safe-area-inset-top, 0px)); }
 }
