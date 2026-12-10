@@ -182,6 +182,14 @@ details.phase > summary > div:first-child { min-width: 0; flex: 1 1 auto; }
 .qlvl { font-size: 12px; font-weight: 600; color: var(--mute); padding-top: 4px; font-variant-numeric: tabular-nums; }
 .qname { font-weight: 600; color: var(--ink); font-size: 14px; letter-spacing: -.01em; }
 .quest.done .qname { color: var(--text); }
+/* Lesezeichen „gemerkt“: dezent rechts, gefüllt in Akzentfarbe wenn gemerkt */
+.quest.markable { grid-template-columns: 36px 44px 1fr 28px; }
+.qmark { width: 28px; height: 28px; margin-top: -2px; display: grid; place-items: center; border: 0; background: none; padding: 0; color: var(--mute); opacity: .45; border-radius: 8px; position: relative; transition: opacity .15s, color .15s; }
+.qmark::before { content: ''; position: absolute; inset: -6px; }
+.qmark .ic { width: 17px; height: 17px; stroke-width: 1.8; }
+.qmark.on { color: var(--p1); opacity: 1; }
+.qmark.on .ic { fill: currentColor; }
+@media (hover: hover) { .qmark:hover { opacity: 1; background: var(--hover); } }
 .qdesc { font-size: 13px; color: var(--mute); }
 .qdate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--ok); margin-top: 4px; }
 .qdate .ic { width: 14px; height: 14px; stroke-width: 2.2; }
@@ -384,6 +392,7 @@ a.chip { text-decoration: none; }
     details.phase > summary { padding: 12px 16px; }
     .ph-body { padding: 0 16px 12px; }
     .quest { grid-template-columns: 34px auto 1fr; gap: 8px; }
+    .quest.markable { grid-template-columns: 34px auto 1fr 28px; }
     .qlvl { font-size: 11px; white-space: nowrap; }
     .tabs a { padding: 6px 8px; }
     .board .row { grid-template-columns: 28px 36px 1fr auto; gap: 8px; padding: 10px 4px; }

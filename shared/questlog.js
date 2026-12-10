@@ -60,19 +60,21 @@
     }
 
     /* Kompletter Spielstand des angemeldeten Spielers:
-       { profile, phases, quests, progress: { [level]: row }, offline } */
+       { profile, phases, quests, progress: { [level]: row }, bookmarks: [level, …], offline } */
     async function loadGame() {
         const session = await getSession();
         if (!session) return null;
         const key = 'game_' + session.user.id;
         try {
-            const [profile, phases, quests, progress] = await withTimeout(Promise.all([
+            const [profile, phases, quests, progress, bookmarks] = await withTimeout(Promise.all([
                 readProfile(session.user.id),
                 sb.from('questlog_phases').select('*').order('id').then(check),
                 sb.from('questlog_quests').select('*').order('level').then(check),
-                sb.from('questlog_quest_progress').select(PROGRESS).eq('user_id', session.user.id).then(check)
+                sb.from('questlog_quest_progress').select(PROGRESS).eq('user_id', session.user.id).then(check),
+                sb.from('questlog_bookmarks').select('level').eq('user_id', session.user.id).then(check)
             ]), 12000);
-            const game = { profile, phases, quests, progress: Object.fromEntries(progress.map(p => [p.level, p])), email: session.user.email };
+            const game = { profile, phases, quests, progress: Object.fromEntries(progress.map(p => [p.level, p])),
+                bookmarks: bookmarks.map(b => b.level), email: session.user.email };
             cacheSet(key, game);
             return { ...game, offline: false };
         } catch (e) {
@@ -98,6 +100,14 @@
             check(await sb.from('questlog_quest_progress').insert(alreadyDone.map(level => ({ level, before_start: true }))));
         }
         return saveProfile({ game_started_at: new Date().toISOString() });
+    }
+
+    /* Lesezeichen („gemerkt“): nur für den angemeldeten Spieler selbst, privat (RLS) */
+    async function setBookmark(level, on) {
+        needSb();
+        const user_id = await uid();
+        if (on) check(await sb.from('questlog_bookmarks').upsert({ user_id, level }, { ignoreDuplicates: true }));
+        else check(await sb.from('questlog_bookmarks').delete().eq('user_id', user_id).eq('level', level));
     }
 
     /* Quest-Fortschritt eines Spielers. userId fehlt → der angemeldete Spieler selbst;
@@ -254,7 +264,7 @@
     }
 
     window.RQ = { sb, configured, cacheGet, cacheSet, isNetErr, getSession, publicStats, loadGame, saveProfile, startGame,
-        completeQuest, undoQuest, updateQuest, loadPlayerLog, signIn, signOut, resetPassword, updatePassword, clearCache, errorText, gm,
+        completeQuest, undoQuest, updateQuest, setBookmark, loadPlayerLog, signIn, signOut, resetPassword, updatePassword, clearCache, errorText, gm,
         today, ageFrom, avatarUrls, loadDashboard, withTimeout,
         onAuth: cb => sb && sb.auth.onAuthStateChange((ev, session) => cb(ev, session)) };
 })();

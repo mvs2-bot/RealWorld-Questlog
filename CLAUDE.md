@@ -39,7 +39,7 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
   Navigation oben (Desktop) und schwebende untere Leiste (Mobil), beide über `data-tab`.
 - Vor Spielbeginn: Setup (Starthilfe, Hardcore Mode), danach fest. Render-Funktionen: `renderSetup`, `renderGame`,
   `renderHero`, `renderPhases`, `questRow`, `questEdit`, `renderProfile`; Fehlstart: `bootFail` (Neu-laden-Knopf).
-- Zustand: `game` (eigener Stand), `cur` (gerade angezeigtes Questlog, `cur.other` = fremd), `dash` (Dashboard-Daten).
+- Zustand: `game` (eigener Stand, `game.bookmarks` = gemerkte Level, nur im eigenen Questlog sichtbar/filterbar), `cur` (gerade angezeigtes Questlog, `cur.other` = fremd), `dash` (Dashboard-Daten).
 - Rückmeldung: `pulse(el)` (Klasse `.did`, Fehler `'failed'`), Rückfragen über `ask(titel, text, ok, danger)` (`<dialog id="askDlg">`), kein `confirm()`.
   Abhaken ist optimistisch (`pending: true`, bei Fehler zurück); Start-Dashboard zeigt zuerst den Cache `dash_<id>`, lädt im Hintergrund.
 - Gamemaster-Knopf nur bei `game.profile.role === 'gamemaster'` (Anzeige; Schutz macht DB/Edge Function).
@@ -53,7 +53,7 @@ Skript-Reihenfolge in `index.html`: supabase-js → `config.js` → `questlog.js
 - Gemeinsames Core-Projekt (Name `travelbase`, auch für Dashboard und andere Apps). supabase-js `2.45.4` von jsDelivr.
 - **Schema liegt ausschließlich im Repo `supabase-core`** (Präfix `questlog_`, Basis `…_questlog_core.sql`).
   Schemaänderung = dort neue Migration + Test, eigener Commit dort; in der Rückmeldung nennen, welche Migration live eingespielt werden muss.
-- Tabellen: `questlog_phases`, `questlog_quests`, `questlog_players`, `questlog_quest_progress`, `overall_profiles`.
+- Tabellen: `questlog_phases`, `questlog_quests`, `questlog_players`, `questlog_quest_progress`, `questlog_bookmarks` (gemerkte Quests, nur eigene), `overall_profiles`.
 - RPCs: `overall_app_role`, `questlog_get_owner`, `questlog_get_mitspieler`, `questlog_get_aktivitaet`, `questlog_get_public_stats`.
 - Edge Function `gamemaster` (`supabase-core/supabase/functions/gamemaster/`), Aufruf `sb.functions.invoke('gamemaster', …)`,
   `verify_jwt = false`, prüft Rolle selbst.

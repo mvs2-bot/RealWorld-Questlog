@@ -53,6 +53,7 @@
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 12 8 12 8s2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M18 21l-6-4.2L6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
     <symbol id="i-cake" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></symbol>
@@ -298,6 +299,7 @@
                     <button class="chip tag" type="button" data-tag="available" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg>Verfügbar</button>
                     <button class="chip tag" type="button" data-tag="done" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>Erledigt</button>
                     <button class="chip tag" type="button" data-tag="note" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>Mit Kommentar</button>
+                    <button class="chip tag" type="button" data-tag="saved" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>Gemerkt</button>
                 </div>
                 <select id="qPhase" aria-label="Nach Phase filtern"><option value="">Alle Phasen</option></select>
             </div>
@@ -545,6 +547,7 @@
        editable = darf abschließen, öffnen, Datum und Kommentar ändern (eigenes oder als Gamemaster). */
     let cur = null, editing = null;
     const isDone = l => !!cur.progress[l];
+    const isSaved = l => !cur.other && !!game.bookmarks && game.bookmarks.includes(l);
     const doneCount = () => Object.keys(cur.progress).length;
     const editable = () => !cur.other || !!cur.owner.can_edit;
     const qLabel = q => (q.emoji ? `<span class="qemo" aria-hidden="true">${esc(q.emoji)}</span> ` : '') + esc(q.name);
@@ -638,11 +641,15 @@
         if (filter.tag === 'available' && (pr || lockReason(q.level))) return false;
         if (filter.tag === 'done' && !pr) return false;
         if (filter.tag === 'note' && !(pr && pr.note)) return false;
+        if (filter.tag === 'saved' && !isSaved(q.level)) return false;
         if (!filter.text) return true;
         const hay = norm([q.level, q.name, q.description, q.emoji, pr && pr.note].join(' '));
         return norm(filter.text).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
     }
     function renderPhases() {
+        /* Lesezeichen sind privat: im fremden Questlog gibt es den Filter „Gemerkt“ nicht */
+        $('#qTags [data-tag="saved"]').hidden = !!cur.other;
+        if (cur.other && filter.tag === 'saved') setTag('all');
         const domOpen = new Set([...document.querySelectorAll('details.phase[open]')].map(d => +d.dataset.id));
         const on = filtering();
         if (on && !openBeforeFilter) openBeforeFilter = domOpen;
@@ -690,12 +697,15 @@
         const pr = cur.progress[q.level], lock = lockReason(q.level), canEdit = editable();
         const label = pr ? `Level ${q.level} als offen markieren` : `Level ${q.level} abschließen`;
         const off = lock || !canEdit || !!(pr && pr.pending);
-        return `<div class="quest${pr ? ' done' : ''}${pr && pr.pending ? ' pending' : ''}${lock ? ' locked' : ''}">
+        const saved = isSaved(q.level);
+        const mark = cur.other ? '' : `<button class="qmark${saved ? ' on' : ''}" type="button" data-mark="${q.level}" aria-pressed="${saved}" aria-label="${saved ? 'Nicht mehr merken' : 'Quest merken'}" title="${saved ? 'Gemerkt – zum Entfernen tippen' : 'Quest merken'}">${ic('bookmark')}</button>`;
+        return `<div class="quest${pr ? ' done' : ''}${pr && pr.pending ? ' pending' : ''}${lock ? ' locked' : ''}${saved ? ' saved' : ''}${cur.other ? '' : ' markable'}">
             <button class="qbox" type="button" data-level="${q.level}" aria-label="${esc(canEdit ? label : pr ? 'Abgeschlossen' : 'Offen')}" title="${esc(canEdit ? lock || label : '')}"${off ? ' disabled' : ''}>${pr ? ic('check') : lock ? ic('lock') : ''}</button>
             <div class="qlvl">Lv ${q.level}</div>
             <div><div class="qname">${qLabel(q)}</div><div class="qdesc">${esc(q.description)}</div>
                 ${pr ? (editing === q.level && canEdit ? questEdit(q, pr) : `<div class="qdate">${pr.before_start ? ic('buoy') + ' Vor Spielbeginn erledigt' : ic('check-circle') + ' Abgeschlossen am ' + fmtDate(pr.completed_at)}${canEdit && !pr.pending ? ` <button class="qedit-btn" type="button" data-edit="${q.level}" title="Abschlussdatum und Kommentar bearbeiten">${ic('pencil')} ${pr.note ? 'Bearbeiten' : 'Datum / Kommentar'}</button>` : ''}</div>
                 ${pr.note ? `<div class="qnote">${ic('message')}<span>${esc(pr.note)}</span></div>` : ''}`) : ''}</div>
+            ${mark}
         </div>`;
     }
     /* Abschlussdatum (nur bei Quests nach Spielbeginn) und Kommentar bearbeiten */
@@ -715,6 +725,23 @@
         dash = null;
         renderGame(false);
     }
+    /* Quest merken/vergessen: optimistisch, bei Fehler zurück */
+    async function toggleBookmark(level) {
+        const list = game.bookmarks || (game.bookmarks = []), on = !list.includes(level);
+        const apply = v => { const i = list.indexOf(level); if (v && i < 0) list.push(level); if (!v && i >= 0) list.splice(i, 1); };
+        const btn = () => document.querySelector(`.qmark[data-mark="${level}"]`);
+        msg($('#gameMsg'), '');
+        apply(on); renderPhases(); pulse(btn());
+        try {
+            await RQ.setBookmark(level, on);
+            RQ.cacheSet('game_' + game.profile.id, game);
+        } catch (err) {
+            apply(!on);
+            if (cur !== game || $('#viewGame').hidden) return;
+            renderPhases(); pulse(btn(), 'failed');
+            msg($('#gameMsg'), RQ.errorText(err));
+        }
+    }
     $('#phaseList').onclick = async e => {
         const ed = e.target.closest('[data-edit]');
         if (ed) {
@@ -724,6 +751,8 @@
             return;
         }
         if (e.target.closest('[data-cancel]')) { editing = null; renderGame(false); return; }
+        const mk = e.target.closest('[data-mark]');
+        if (mk) { toggleBookmark(+mk.dataset.mark); return; }
         const btn = e.target.closest('.qbox'); if (!btn || btn.disabled) return;
         const level = +btn.dataset.level, q = game.quests.find(x => x.level === level), log = cur;
         const forWhom = cur.other ? ` für ${cur.profile.player_name}` : '';
