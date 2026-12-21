@@ -17,7 +17,7 @@ gamemaster.html          Weiterleitung auf die gemeinsamen Admin-Einstellungen i
 shared/style.css         gemeinsames Aussehen beider Seiten
 shared/config.js         Supabase-URL + Publishable Key (dürfen öffentlich sein)
 shared/questlog.js       Konten, Spielstand laden/speichern, Offline-Zwischenspeicher
-shared/overall-account.js  gemeinsames Konto-Modul aller Apps (Kopie, Original im Repo supabase-core)
+/shared/overall-account.js gemeinsames Konto-Modul aller Apps (zentral aus mvs2-bot.github.io geladen, Original im Repo supabase-core)
 sw.js, manifest.json     App zum Installieren + Offline-Modus
 .github/workflows/       Keepalive, damit das kostenlose Supabase-Projekt nicht pausiert
 ```

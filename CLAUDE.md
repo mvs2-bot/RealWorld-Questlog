@@ -20,8 +20,8 @@ Die Seite ist eine „leere Hülle“: Quest-Texte und Spielstände liegen nur i
 | `shared/questlog.js` | Datenschicht `window.RQ`: Client, Sitzung, Spielstand laden/speichern, Offline-Cache, Gamemaster-Aufrufe |
 | `shared/config.js` | `window.RQ_CONFIG = { url, key }` (öffentlich, Core-Projekt) |
 | `shared/style.css` | gesamtes CSS inkl. Design-Tokens (hell + `[data-theme="dark"]`) |
-| `shared/overall-account.js` | **Kopie** aus `supabase-core/shared/` (Profil/Passwort-Modul). Nur im Original ändern, dann hierher kopieren. |
-| `shared/ios-nav.js` | **Kopie** aus `mvs2-bot.github.io/shared/` (iOS-Leiste Zurück/Neu laden). Nur im Original ändern. |
+| `/shared/overall-account.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); Original in `supabase-core`, dort ändern und ins Dashboard-Repo kopieren |
+| `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
 | `gamemaster.html` | nur Weiterleitung auf `/admin.html?from=questlog#app-questlog` (Dashboard) |
 | `sw.js` | Service Worker: eigene Dateien network-first (4 s), CDN cache-first, Supabase nie gecacht |
 | `manifest.json`, `icons/` | PWA (Theme-Farbe `#f2f2f7`) |
