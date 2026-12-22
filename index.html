@@ -395,12 +395,12 @@
     function badBirthday(b) { return b && (b < '1900-01-01' || b > RQ.today()) ? 'Bitte ein gültiges Geburtsdatum eintragen.' : ''; }
 
     /* Profilbild oder Initialen im Kreis */
-    const COLORS = ['#7c3aed', '#db2777', '#ea580c', '#0891b2', '#16a34a', '#4f46e5', '#ca8a04', '#dc2626'];
+    const AVATAR_COLORS = ['#0b6e79', '#4a7356', '#b25000', '#5856d6', '#0066cc', '#a2453a'];   /* gleiche Initialen-Farben wie in allen Apps */
     function initials(name) { return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; }
     function avaHtml(name, url) {
         if (url) return `<img src="${esc(url)}" alt="">`;
         let h = 0; for (const c of String(name || '')) h = (h * 31 + c.codePointAt(0)) >>> 0;
-        return `<span class="ini" style="background:${COLORS[h % COLORS.length]}">${esc(initials(name))}</span>`;
+        return `<span class="ini" style="background:${AVATAR_COLORS[h % AVATAR_COLORS.length]}">${esc(initials(name))}</span>`;
     }
     function ago(iso) {
         if (!iso) return '';
@@ -611,21 +611,21 @@
         $('#setupName').value = p.player_name || p.display_name || '';
         $('#setupBirthday').max = RQ.today();
         if (p.birthday) $('#setupBirthday').value = p.birthday;
-        $('#setupAge').textContent = ageText($('#setupBirthday').value);
+        $('#setupAge').innerHTML = ageText($('#setupBirthday').value);
         $('#pickList').innerHTML = game.phases.map(ph => `<h3>${esc(ph.title)} · ${esc(ph.subtitle)}</h3>` +
             game.quests.filter(q => q.phase_id === ph.id && q.level < 100).map(q =>
                 `<label><input type="checkbox" value="${q.level}"> ${q.level}. ${qLabel(q)}</label>`).join('')).join('');
     }
-    $('#setupBirthday').oninput = () => { $('#setupAge').textContent = ageText($('#setupBirthday').value); };
+    $('#setupBirthday').oninput = () => { $('#setupAge').innerHTML = ageText($('#setupBirthday').value); };
     document.querySelectorAll('input[name="starthilfe"]').forEach(r => r.onchange = () => show($('#pickWrap'), radio('starthilfe')));
     $('#setupForm').onsubmit = async e => {
         e.preventDefault();
         const starthilfe = radio('starthilfe'), hardcore = radio('hardcore');
         const alreadyDone = starthilfe ? [...$('#pickList').querySelectorAll('input:checked')].map(i => +i.value) : [];
         const rules = `Starthilfe: ${starthilfe ? 'Ja' : 'Nein'}, Hardcore Mode: ${hardcore ? 'Ja' : 'Nein'}` + (alreadyDone.length ? `, ${alreadyDone.length} Quests schon erledigt` : '');
-        if (!(await ask('Spiel jetzt starten?', `${rules}\n\nDie Grundregeln sind danach fest.`, 'Spiel starten'))) return;
         const birthday = $('#setupBirthday').value || null;
         if (badBirthday(birthday)) return msg($('#setupMsg'), badBirthday(birthday));
+        if (!(await ask('Spiel jetzt starten?', `${rules}\n\nDie Grundregeln sind danach fest.`, 'Spiel starten'))) return;
         const btn = $('#startBtn'); btn.disabled = true; msg($('#setupMsg'), '');
         try {
             await RQ.startGame({ player_name: $('#setupName').value.trim(), birthday, starthilfe, hardcore, alreadyDone });
@@ -656,7 +656,7 @@
     /* Fremdes Questlog laden (#questlog/<konto-id>) */
     async function renderOther(id) {
         only('#viewGame'); show($('#meBtn')); showGm(); show($('#offlineHint'), false);
-        ['#legendBox', '#notesBox', '#questFilter'].forEach(s => show($(s), false));
+        ['#legendBox', '#notesBox', '#questFilter', '.game-side'].forEach(s => show($(s), false));
         show($('#viewingBox'), false);
         $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = '<div class="box"><p class="note" style="margin:0">Questlog wird geladen …</p></div>';
         let r;
@@ -670,7 +670,7 @@
         editing = null;
         const pic = o.avatar_url ? (await RQ.avatarUrls([o.avatar_url]))[o.avatar_url] : null;
         if (location.hash !== '#questlog/' + id) return;
-        renderGame(false);
+        renderGame();
         const gmEdit = o.can_edit;
         const hints = [!o.game_started_at ? 'hat das Spiel noch nicht gestartet' : '', o.visible === false ? 'für Mitspieler ausgeblendet' : '', gmEdit && !o.share_questlog ? 'nicht freigegeben' : ''].filter(Boolean);
         $('#viewingBox').innerHTML = `<span class="ava">${avaHtml(o.name, pic)}</span>
@@ -680,9 +680,9 @@
         show($('#viewingBox'));
     }
 
-    function renderGame(offline) {
+    function renderGame(offline = !cur.other && !!game.offline) {
         only('#viewGame'); show($('#meBtn')); showGm(); show($('#offlineHint'), !!offline);
-        show($('#viewingBox'), !!cur.other); show($('#notesBox'), !cur.other);
+        show($('.game-side')); show($('#viewingBox'), !!cur.other); show($('#notesBox'), !cur.other);
         $('#phaseList').classList.toggle('readonly', !editable());
         const p = cur.profile, n = doneCount();
         $('#lvlNum').textContent = n;
@@ -859,7 +859,7 @@
         lastSync = new Date();
         if (!cur.other) RQ.cacheSet('game_' + game.profile.id, game);
         dash = null;
-        renderGame(false);
+        renderGame();
     }
     /* Quest merken/vergessen: optimistisch, bei Fehler zurück */
     async function toggleBookmark(level) {
@@ -881,12 +881,12 @@
     $('#phaseList').onclick = async e => {
         const ed = e.target.closest('[data-edit]');
         if (ed) {
-            editing = +ed.dataset.edit; msg($('#gameMsg'), ''); renderGame(false);
+            editing = +ed.dataset.edit; msg($('#gameMsg'), ''); renderGame();
             const f = document.querySelector(`form.qedit[data-level="${editing}"]`);
             if (f) { f.scrollIntoView({ block: 'nearest' }); f.elements.note.focus(); }
             return;
         }
-        if (e.target.closest('[data-cancel]')) { editing = null; renderGame(false); return; }
+        if (e.target.closest('[data-cancel]')) { editing = null; renderGame(); return; }
         const mk = e.target.closest('[data-mark]');
         if (mk) { toggleBookmark(+mk.dataset.mark); return; }
         const nm = e.target.closest('[data-name]');
@@ -916,7 +916,7 @@
         if (cur.other && !(await ask(`„${q.name}“${forWhom} abschließen?`, 'Die Quest wird im Questlog dieses Spielers als erledigt eingetragen.', 'Abschließen'))) return;
         /* Optimistisch: sofort als erledigt zeigen, Server bestätigt im Hintergrund; lehnt er ab, zurücknehmen */
         log.progress[level] = { level, completed_at: new Date().toISOString(), before_start: false, note: null, pending: true };
-        renderGame(false);
+        renderGame();
         pulse(row()); pulse($('#lvlNum').closest('.lvl'));
         try {
             const saved = await RQ.completeQuest(level, otherId());
@@ -926,7 +926,7 @@
         } catch (err) {
             delete log.progress[level];
             if (cur !== log || $('#viewGame').hidden) return;
-            renderGame(false);
+            renderGame();
             const r = row(); if (r) pulse(r.closest('.quest'), 'failed');
             fail(err);
         }
@@ -944,7 +944,7 @@
             fields.completed_at = new Date(Math.min(t.getTime(), Date.now())).toISOString();
         }
         msg($('#gameMsg'), '');
-        if (!Object.keys(fields).length) { editing = null; renderGame(false); return; }
+        if (!Object.keys(fields).length) { editing = null; renderGame(); return; }
         const btn = f.querySelector('[type=submit]'); btn.disabled = true;
         try {
             cur.progress[level] = await RQ.updateQuest(level, fields, otherId());
@@ -980,8 +980,7 @@
         $('#bbAva').classList.toggle('has-photo', !!myAvatar);
         $('#bbAva').innerHTML = myAvatar ? `<img src="${esc(myAvatar)}" alt="">` : ic('user');
         /* Kontomenü: gleiche Initialen-Farben wie in allen Apps */
-        let h = 0; for (const c of myName()) h = (h * 31 + c.codePointAt(0)) >>> 0;
-        $('#menuAva').innerHTML = myAvatar ? `<img src="${esc(myAvatar)}" alt="">` : `<span class="ini" style="background:${AVATAR_COLORS[h % AVATAR_COLORS.length]}">${esc(initials(myName()))}</span>`;
+        $('#menuAva').innerHTML = avaHtml(myName(), myAvatar);
     }
 
     /* ───────── Start-Dashboard ───────── */
@@ -1000,7 +999,7 @@
         $('#dashSub').innerHTML = `<b>Level ${n}</b>${t ? ` · ${ic('award')} ${esc(t)}` : ''}` +
             (nextPh ? `<br><span class="mute">Noch ${left} ${left === 1 ? 'Quest' : 'Quests'} bis zum Titel „${esc(nextPh.reward_title)}“</span>` : '');
         $('#dashXp').style.width = n + '%';
-        const rank = me && dash.players.filter(x => x.level > me.level).length + 1;
+        const rank = me && dash.players.indexOf(me) + 1;
         $('#dashChips').innerHTML = [
             `<span class="chip xp">${ic('star')} ${fmtNum(n * 100)} G</span>`,
             rank && dash.players.length > 1 ? `<span class="chip">${ic('trophy')} Platz ${rank} von ${dash.players.length}</span>` : '',
@@ -1012,7 +1011,7 @@
         show($('#dashNext'), !!next);
         if (next) $('#dashNext').innerHTML = `<div>${featuredHead(next)}<div class="next-desc">${esc(next.q.description)}</div></div>
             <div class="next-actions"><a class="link-btn" href="#questlog">Zum Questlog${ic('arrow-right')}</a></div>`;
-        if (isDone(100)) { show($('#dashNext')); $('#dashNext').innerHTML = ic('trophy') + ' <b>ACHIEVEMENT UNLOCKED: THE WORLD IS YOURS</b><br>Alle 100 Quests abgeschlossen. New Game Plus kann starten.'; }
+        if (isDone(100)) { show($('#dashNext')); $('#dashNext').innerHTML = `<div>${ic('trophy')} <b>ACHIEVEMENT UNLOCKED: THE WORLD IS YOURS</b><div class="next-desc">Alle 100 Quests abgeschlossen. New Game Plus kann starten.</div></div>`; }
     }
 
     async function renderDashboard() {
@@ -1067,7 +1066,7 @@
 
         /* Scoreboard: ab 3 Spielern die ersten drei als Podium, darunter die übrige Liste */
         const medal = r => r <= 3 ? `<span class="medal m${r}" aria-label="Platz ${r}">${r}</span>` : r + '.';
-        const rankOf = x => dash.players.filter(y => y.level > x.level).length + 1;
+        const rankOf = x => dash.players.indexOf(x) + 1;   /* Liste kommt sortiert, bei Gleichstand vorn, wer das Level zuerst erreicht hat */
         const podium = dash.players.length >= 3 ? dash.players.slice(0, 3) : [];
         const pod = (x, i) => { const r = rankOf(x); return `<div class="pod pod${i + 1}${x.is_me ? ' me' : ''}">
                 <span class="ava">${avaHtml(x.name, pic(x))}</span>
@@ -1112,7 +1111,7 @@
             ['flame', fmtNum(sum('quests_7d')), 'diese Woche'],
             ['crown', top && top.level ? esc(top.name) : '–', 'Höchstes Level'],
             ['zap', champ ? esc(champ.name) : '–', 'Wochen-Champion']
-        ].map(([i, n, t]) => `<div class="stat"><span class="si">${ic(i)}</span><b>${n}</b><span>${t}</span></div>`).join('');
+        ].map(([i, n, t], k) => `<div class="stat"><span class="si">${ic(i)}</span><b${k > 2 ? ' class="stat-name"' : ''}>${n}</b><span>${t}</span></div>`).join('');
         setSum('group', `${fmtNum(sum('level'))} Quests erledigt`);
     }
 
@@ -1136,7 +1135,6 @@
 
     /* Profilmenü am Profilbild (einheitlich in allen Apps, Vorlage: JobTracker) */
     const ROLE_LABELS = { admin: 'Admin', member: 'Mitglied', guest: 'Gast' };
-    const AVATAR_COLORS = ['#0b6e79', '#4a7356', '#b25000', '#5856d6', '#0066cc', '#a2453a'];
     function paintSync() {
         const box = $('#menuSync'), off = !navigator.onLine || !!(game && game.offline);
         show(box, !!game);
@@ -1200,9 +1198,10 @@
         if (!session) return renderLoggedOut();
         useAccountLayout(session.user);
         RQ.sb.auth.getUser().then(r => { if (r.data && r.data.user) useAccountLayout(r.data.user); }).catch(() => {});
+        loadingGame = true;
         try { game = await RQ.loadGame(); if (game && !game.offline) lastSync = new Date(); }
-        catch (e) { only('#viewGame'); show($('#questFilter'), false); $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = `<div class="box">${esc(RQ.errorText(e))}</div>`; return; }
-        if (!game.quests.length) { only('#viewGame'); show($('#questFilter'), false); $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = '<div class="box"><h2>Noch keine Quests</h2><p class="note" style="margin:0">Die Quest-Texte sind noch nicht in der Datenbank. Bitte das Seed-Skript im Supabase SQL Editor ausführen.</p></div>'; return; }
+        catch (e) { only('#viewGame'); show($('.game-side'), false); $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = `<div class="box">${esc(RQ.errorText(e))}</div>`; return; }
+        if (!game.quests.length) { only('#viewGame'); show($('.game-side'), false); $('#phRail').innerHTML = ''; $('#phaseList').innerHTML = '<div class="box"><h2>Noch keine Quests</h2><p class="note" style="margin:0">Die Quest-Texte sind noch nicht in der Datenbank. Bitte das Seed-Skript im Supabase SQL Editor ausführen.</p></div>'; return; }
         show($('#menuKonto'), !!(game.profile && game.profile.game_started_at)); await loadMyAvatar(); paintSync();
         return game.profile && game.profile.game_started_at ? showTab() : renderSetup();
     }
@@ -1214,16 +1213,20 @@
         $('#loadMsg').textContent = 'Das Quest Log startet gerade nicht. Bitte neu laden.';
         show($('#loadRetry'));
     }
-    let routed = false;
+    let routed = false, loadingGame = false;
     let bootTimer = setTimeout(async () => {
         if (routed) return;
         $('#loadMsg').textContent = 'Das dauert gerade länger als sonst …';
-        try { await RQ.getSession(); if (!routed) await RQ.withTimeout(route(), 14000); }
+        try {
+            if (loadingGame) await RQ.withTimeout(booting, 14000);   /* Spielstand lädt schon (langsames Netz): darauf warten */
+            else { await RQ.getSession(); if (!routed) await RQ.withTimeout(route(), 14000); }
+            if (!routed) bootFail();
+        }
         catch (e) { bootFail(); }
     }, 8000);
     $('#loadRetry').onclick = () => location.reload();
 
-    route().catch(e => { if (!routed) bootFail(); });
+    const booting = route().catch(e => { if (!routed) bootFail(); });
     window.rqReady = true;
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 </script>
